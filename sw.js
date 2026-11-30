@@ -1,5 +1,5 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v1';
+var VERSION='peanut-v2';
 var FILES=['./','index.html','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2'];
 
 self.addEventListener('install',function(e){
