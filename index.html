@@ -174,6 +174,14 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .dres button{display:block;width:100%;text-align:left;border:1px solid var(--hair);background:var(--panel2);color:var(--fg);border-radius:10px;padding:11px 14px;margin-bottom:8px;font-size:17px;font-weight:600;line-height:1.25}
 .dres button span{display:block;font-size:13px;color:var(--muted);font-weight:500}
 .dres .none{color:var(--muted);font-size:16px;padding:6px 2px}
+.dres button{position:relative;padding-right:60px}
+.dres em{position:absolute;right:8px;top:50%;margin-top:-21px;width:42px;height:42px;line-height:40px;text-align:center;font-style:normal;font-size:24px;color:var(--amber);border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.dres em.del{color:var(--bad);font-size:26px}
+.dres .dh{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600;margin:4px 2px 8px}
+.dres .fav{border-color:rgba(240,164,58,.35)}
+.fvm{position:absolute;left:0;top:0;width:40px;height:40px;padding:0;border:0;background:transparent}
+.fvm svg{width:40px;height:40px;display:block}
+.mstar{flex:none;width:48px;height:48px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--amber);font-size:26px;margin-left:10px;padding:0}
 .dact{text-align:right;margin-top:10px}
 #err{display:none;position:fixed;left:0;right:0;top:0;z-index:99;background:#c0392b;color:#fff;font:15px/1.4 sans-serif;padding:10px 16px;white-space:pre-wrap}
 </style>
@@ -188,7 +196,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
       <div class="mrow"><button class="rprev" aria-label="Vorheriger Sender"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button><button class="pl rplay" aria-label="Abspielen"><svg viewBox="0 0 40 40" class="rico"></svg></button><button class="rnext" aria-label="Nächster Sender"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button></div>
     </div>
   </aside>
-  <div class="ver">PEANUT 11 · T3 Hub <span id="hubver"></span></div>
+  <div class="ver">PEANUT 12 · T3 Hub <span id="hubver"></span></div>
 
   <!-- T3 Hub (uebersetzte Kopie aus ~/t3-hub, siehe tools/build-hub.sh) -->
   <div class="main" id="v-hub"><iframe id="hubf" title="T3 Hub"></iframe></div>
@@ -197,7 +205,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
   <div class="main hide" id="v-map">
     <div class="mapslot" style="position:absolute;left:0;top:0;width:100%;height:100%"></div>
     <div class="spd glass"><b class="disp"><span class="kmh">–</span><small>km/h</small></b><div class="gps"><i></i><span class="gpst">Suche GPS …</span></div></div>
-    <div class="mbox glass hide"><svg viewBox="0 0 64 64" class="marrow"></svg><div class="mt"><b class="disp mdist"></b><span class="mtext"></span></div><button class="mend" aria-label="Route beenden">×</button></div>
+    <div class="mbox glass hide"><svg viewBox="0 0 64 64" class="marrow"></svg><div class="mt"><b class="disp mdist"></b><span class="mtext"></span></div><button class="mstar" aria-label="Ziel als Favorit merken">☆</button><button class="mend" aria-label="Route beenden">×</button></div>
     <div class="ctrl">
       <button id="goal" class="goal" aria-label="Ziel suchen"><svg viewBox="0 0 34 34"><circle cx="14" cy="14" r="9"/><path d="M21 21l9 9"/></svg></button>
       <button id="zin" aria-label="Vergrößern">+</button>
@@ -258,7 +266,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
     <h2 id="dtitle"></h2><p id="dsub"></p>
     <div class="df"><label class="label" id="dlabel"></label><input id="dq" type="text" autocomplete="off" autocorrect="off"></div>
     <div class="dres" id="dres"></div>
-    <div class="dact"><button class="btn sec" id="dno">Schließen</button><button class="btn" id="dgo">Suchen</button></div>
+    <div class="dact"><button class="btn sec hide" id="dx" style="float:left;margin-left:0"></button><button class="btn sec" id="dno">Schließen</button><button class="btn" id="dgo">Suchen</button></div>
   </div></div>
 
   <div class="toast" id="toast"><span>Hinweis</span></div>
@@ -307,13 +315,15 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   // ---------- Suchfenster (Ziel, Sender) ----------
   var D=null;
   function dlg(o){D=o;$('dtitle').textContent=o.title;$('dsub').textContent=o.sub||'';$('dlabel').textContent=o.label;$('dq').placeholder=o.ph||'';$('dq').value='';
-    $('dres').innerHTML='';$('dlg').className='dlg on';$('dq').focus()}
+    $('dres').innerHTML=o.start?o.start():'';$('dx').classList[o.extra?'remove':'add']('hide');if(o.extra)$('dx').textContent=o.extra.t;
+    $('dlg').className='dlg on';if(!o.nofocus)$('dq').focus()}
+  on($('dx'),'click',function(){if(D&&D.extra)D.extra.fn()});
   function dclose(){var a=document.activeElement;if(a&&a.blur)a.blur();$('dlg').className='dlg';setTimeout(fit,400)}
   function dsearch(){var q=$('dq').value.replace(/^\s+|\s+$/g,'');if(!q||!D)return;$('dq').blur();$('dres').innerHTML='<div class="none">Suche …</div>';D.search(q)}
   on($('dgo'),'click',dsearch);on($('dno'),'click',dclose);
   on($('dq'),'keydown',function(e){if(e.keyCode===13)dsearch()});
   on($('dlg'),'click',function(e){if(e.target.id==='dlg')dclose()});
-  on($('dres'),'click',function(e){var b=e.target.closest('button');if(b&&D)D.pick(+b.getAttribute('data-i'))});
+  on($('dres'),'click',function(e){var b=e.target.closest('button');if(b&&D)D.pick(+b.getAttribute('data-i'),e.target.tagName==='EM'?e.target.getAttribute('data-a'):'',b)});
 
   // ---------- Seitenleiste: T3-Hub-Bereiche plus Karte, Radio, Wetter ----------
   var I={
@@ -367,6 +377,8 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     var me=document.createElement('div');me.className='me';
     me.innerHTML='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#f0a43a" opacity=".22"/><circle cx="22" cy="22" r="13" fill="#1c1d1b" stroke="#f0a43a" stroke-width="3"/><path d="M22 12 L29 29 L22 25 L15 29Z" fill="#f0a43a"/></svg>';
     el.appendChild(me);
+    var fv=document.createElement('div');el.appendChild(fv);var favl=[],favOn=null;
+    on(fv,'click',function(e){var b=e.target.closest('.fvm');if(b&&favOn)favOn(+b.getAttribute('data-i'))});
     var c=pos?{lat:pos.lat,lon:pos.lon}:{lat:51.2,lon:10.4},z=pos?15:6,follow=true,tiles={},slot=null,line=null,dest=null;
     function W(z){return 256*Math.pow(2,z)}
     function lx(lon,z){return (lon+180)/360*W(z)}
@@ -396,6 +408,9 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       if(line){var d='',lpx=-99,lpy=-99;for(var i=0;i<line.length;i++){var px=lx(line[i][1],z)-x0,py=ly(line[i][0],z)-y0;
           if(i===0||i===line.length-1||Math.abs(px-lpx)+Math.abs(py-lpy)>3){d+=(d?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);lpx=px;lpy=py}}
         rp.setAttribute('d',d)}else rp.setAttribute('d','');
+      var fh='';for(var i=0;i<favl.length;i++)fh+='<button class="fvm" data-i="'+i+'" aria-label="'+esc(favl[i].n)+'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#1c1d1b" stroke="#f0a43a" stroke-width="2.5"/><path d="M20 10.5l2.9 6 6.5.8-4.8 4.5 1.2 6.5-5.8-3.2-5.8 3.2 1.2-6.5-4.8-4.5 6.5-.8z" fill="#f0a43a"/></svg></button>';
+      if(fv.getAttribute('data-n')!==String(favl.length)){fv.innerHTML=fh;fv.setAttribute('data-n',favl.length)}
+      var fb=fv.children;for(var i=0;i<fb.length&&i<favl.length;i++)place(fb[i],favl[i].lat,favl[i].lon,x0,y0,20,20);
       if(dest){fl.style.display='block';place(fl,dest.lat,dest.lon,x0,y0,12,40)}else fl.style.display='none';
       if(pos){me.style.display='block';place(me,pos.lat,pos.lon,x0,y0,22,22);
         var a=me.querySelector('path');if(pos.head!=null&&pos.kmh>3){a.style.display='';a.setAttribute('transform','rotate('+pos.head+' 22 22)')}else a.style.display='none'}
@@ -417,6 +432,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       zoom:function(d){z=Math.max(4,Math.min(19,z+d));render()},
       center:function(){follow=true;if(pos){c={lat:pos.lat,lon:pos.lon};if(z<12)z=15}else say('Noch kein GPS-Signal');render()},
       route:function(pts,d){line=pts;dest=d;render()},
+      favs:function(l,fn){favl=l;favOn=fn;fv.setAttribute('data-n','-');render()},
       fit:function(pts){if(!slot)return;var a=90,b=-90,cc=180,dd=-180;for(var i=0;i<pts.length;i++){a=Math.min(a,pts[i][0]);b=Math.max(b,pts[i][0]);cc=Math.min(cc,pts[i][1]);dd=Math.max(dd,pts[i][1])}
         var w=slot.clientWidth-200,h=slot.clientHeight-260;for(z=17;z>4;z--)if(lx(dd,z)-lx(cc,z)<w&&ly(a,z)-ly(b,z)<h)break;
         c={lat:yl((ly(a,z)+ly(b,z))/2,z),lon:(cc+dd)/2};follow=false;render()}
@@ -496,7 +512,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       r.legs[0].steps.forEach(function(s){steps.push({at:acc*sc,s:s,a1:false,a2:false});acc+=s.distance});
       R={pts:pts,cum:cum,len:cum[cum.length-1],dur:r.duration,steps:steps,dest:d,idx:0};
       destSaved=d;save('dest',d);offc=0;
-      Map.route(pts,d);navShow(true);
+      Map.route(pts,d);navShow(true);starShow();
       if(!quiet){if(view!=='map')show('map');Map.fit(pts);setTimeout(function(){Map.center()},5000)}
       navUpdate();
       var e=new Date(Date.now()+r.duration*1000);
@@ -531,17 +547,34 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   }
   onAll('.mend',function(){if(confirm('Route beenden?'))navEnd()});
   function shortName(r){var a=r.display_name.split(', ');return {t:a.slice(0,2).join(', '),s:a.slice(2,5).join(', ')}}
+  // Favoriten: gespeicherte Orte (bleiben auf dem iPad)
+  var favs=load('favs',[]);
+  function isFav(d){for(var i=0;i<favs.length;i++)if(Math.abs(favs[i].lat-d.lat)<1e-4&&Math.abs(favs[i].lon-d.lon)<1e-4)return true;return false}
+  function starShow(){setAll('.mstar',R&&isFav(R.dest)?'★':'☆')}
+  function favSave(){save('favs',favs);Map.favs(favs,favGo);starShow()}
+  function favAdd(lat,lon,def,sub){var n=prompt('Name für diesen Favoriten:',def||'');if(n===null)return false;n=n.replace(/^\s+|\s+$/g,'')||def||'Favorit';
+    favs.push({n:n,s:sub||'',lat:lat,lon:lon});favSave();say('„'+n+'“ gespeichert');return true}
+  function favGo(i){var f=favs[i];if(confirm('Route zu „'+f.n+'“ starten?')){speak('Route wird berechnet');routeTo({lat:f.lat,lon:f.lon,name:f.n})}}
+  function favList(){if(!favs.length)return '<div class="dh">Favoriten</div><div class="none">Noch keine Favoriten. Suche einen Ort und tippe auf ☆, oder speichere mit „★ Hier merken“ deinen Standort.</div>';
+    var h='<div class="dh">Favoriten</div>';favs.forEach(function(f,i){h+='<button class="fav" data-i="'+i+'">★ '+esc(f.n)+'<span>'+esc(f.s||'')+'</span><em class="del" data-a="del">×</em></button>'});return h}
+  onAll('.mstar',function(){if(!R)return;if(isFav(R.dest)){say('Ist schon ein Favorit');return}favAdd(R.dest.lat,R.dest.lon,R.dest.name,R.dest.name)});
   on($('goal'),'click',function(){
     speak(' '); // iPad erlaubt Ansagen erst nach einem Tippen
-    var found=[];
-    dlg({title:'Wohin?',sub:'Ort, Adresse oder Name eingeben, z. B. „Campingplatz Wiesensee“.',label:'Ziel',ph:'Ort oder Adresse',
+    var found=null;
+    dlg({title:'Wohin?',sub:'Favorit antippen oder Ort, Adresse oder Name suchen. ☆ merkt einen Ort.',label:'Ziel',ph:'Ort oder Adresse',nofocus:favs.length>0,start:favList,
+      extra:{t:'★ Hier merken',fn:function(){if(!pos){say('Noch kein GPS-Signal');return}if(favAdd(pos.lat,pos.lon,'Mein Platz','gespeichert am '+new Date().toLocaleDateString('de-DE')))$('dres').innerHTML=favList()}},
       search:function(q){var u='https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=de&q='+encodeURIComponent(q);
         if(pos)u+='&viewbox='+(pos.lon-3)+','+(pos.lat+2)+','+(pos.lon+3)+','+(pos.lat-2);
-        getJSON(u).then(function(j){found=j;
+        getJSON(u).then(function(j){var seen={};j=j.filter(function(x){if(seen[x.display_name])return false;seen[x.display_name]=1;return true});found=j;
           if(!j.length){$('dres').innerHTML='<div class="none">Nichts gefunden. Anders schreiben, z. B. „Hauptstraße 5, Ulm“.</div>';return}
-          var h='';j.forEach(function(r,i){var n=shortName(r);h+='<button data-i="'+i+'">'+esc(n.t)+'<span>'+esc(n.s)+'</span></button>'});$('dres').innerHTML=h;
+          var h='<div class="dh">Suchergebnisse</div>';j.forEach(function(r,i){var n=shortName(r);h+='<button data-i="'+i+'">'+esc(n.t)+'<span>'+esc(n.s)+'</span><em data-a="star">☆</em></button>'});$('dres').innerHTML=h;
         }).catch(function(){$('dres').innerHTML='<div class="none">Suche geht gerade nicht – ist das iPad im Internet?</div>'})},
-      pick:function(i){var r=found[i];dclose();speak('Route wird berechnet');routeTo({lat:+r.lat,lon:+r.lon,name:shortName(r).t})}});
+      pick:function(i,a,b){
+        if(!found||b.className==='fav'){var f=favs[i];if(a==='del'){if(confirm('Favorit „'+f.n+'“ löschen?')){favs.splice(i,1);favSave();$('dres').innerHTML=favList()}return}
+          dclose();speak('Route wird berechnet');routeTo({lat:f.lat,lon:f.lon,name:f.n});return}
+        var r=found[i],n=shortName(r);
+        if(a==='star'){if(favAdd(+r.lat,+r.lon,n.t,n.s)){var em=b.querySelector('em');em.textContent='★'}return}
+        dclose();speak('Route wird berechnet');routeTo({lat:+r.lat,lon:+r.lon,name:n.t})}});
   });
 
   // ---------- Wetter (Open-Meteo, ohne Anmeldung) ----------
@@ -674,7 +707,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   });
 
   // ---------- Start ----------
-  stations();grid();rshow();vshow();tick();setInterval(tick,5000);mark('home');
+  Map.favs(favs,favGo);stations();grid();rshow();vshow();tick();setInterval(tick,5000);mark('home');
   if(wxData)wxShow();
   if(navigator.geolocation)navigator.geolocation.watchPosition(gotPos,gpsErr,{enableHighAccuracy:true,maximumAge:1000,timeout:30000});
   else gpsState('Kein GPS','bad');
