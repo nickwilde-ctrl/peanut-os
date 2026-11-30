@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEANUT Prüfung</title>
+<style>
+body{margin:0;background:#080b10;color:#fff;font:19px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:28px}
+h1{font-size:30px;margin:0 0 18px;color:#ecb46c}
+.row{background:#22262e;border-radius:14px;padding:14px 18px;margin-bottom:10px}
+.row b{display:inline-block;min-width:230px;color:#a9afb9;font-weight:500}
+button{font:600 21px "Helvetica Neue",sans-serif;border:0;border-radius:14px;padding:16px 26px;margin:14px 12px 0 0;background:#ecb46c;color:#080b10}
+button.sec{background:#1c212a;color:#fff}
+#msg{margin-top:18px;color:#81db9b;font-weight:600}
+</style>
+</head>
+<body>
+<h1>PEANUT Prüfung</h1>
+<div class="row"><b>Offline-Speicher aktiv</b><span id="sw">…</span></div>
+<div class="row"><b>Gespeicherte Version</b><span id="cache">…</span></div>
+<div class="row"><b>Version im Internet</b><span id="net">…</span></div>
+<div class="row"><b>Ladezeit der Seite</b><span id="time">…</span></div>
+<div class="row"><b>Bus-Ansicht online</b><span id="bus">…</span></div>
+<button id="fix">Speicher leeren und neu laden</button>
+<button class="sec" onclick="location.reload()">Nur neu prüfen</button>
+<div id="msg"></div>
+<script>
+(function(){
+  function $(id){return document.getElementById(id)}
+  function set(id,t){$(id).textContent=t}
+  var sw='serviceWorker' in navigator;
+  if(!sw)set('sw','nicht verfügbar');
+  else navigator.serviceWorker.getRegistrations().then(function(r){set('sw',r.length?'ja ('+r.length+')':'nein')});
+  if(window.caches)caches.keys().then(function(k){set('cache',k.length?k.join(', '):'leer')});else set('cache','nicht verfügbar');
+  var t0=Date.now();
+  fetch('index.html?_='+t0).then(function(r){return r.text()}).then(function(h){
+    set('time',((Date.now()-t0)/1000).toFixed(1)+' s');
+    set('bus',h.indexOf('id="v-bus"')>=0?'ja':'NEIN');
+  }).catch(function(e){set('time','Fehler: '+e);set('bus','?')});
+  fetch('sw.js?_='+t0).then(function(r){return r.text()}).then(function(s){var m=s.match(/peanut-v\d+/);set('net',m?m[0]:'?')}).catch(function(){set('net','Fehler')});
+  $('fix').addEventListener('click',function(){
+    set('msg','Leere Speicher …');
+    var a=sw?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):Promise.resolve();
+    a.then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0})
+     .then(function(){set('msg','Fertig. PEANUT wird jetzt neu geladen …');setTimeout(function(){location.href='./?_='+Date.now()},1500)})
+     .catch(function(e){set('msg','Fehler: '+e)});
+  });
+})();
+</script>
+</body>
+</html>
