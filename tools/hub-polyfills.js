@@ -11,3 +11,5 @@ if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).f
   function fix(){for(var i=0;i<A.length;i++){var e=document.querySelectorAll(A[i][0]);for(var j=0;j<e.length;j++){var w=e[j].offsetWidth;if(w)e[j].style.height=Math.round(w/A[i][1])+'px'}}}
   var t;function soon(){clearTimeout(t);t=setTimeout(fix,30)}
   document.addEventListener('DOMContentLoaded',function(){fix();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',soon)})})();
+// PEANUT-Scroller: In PEANUT scrollt .app statt der ganzen Seite (altes iPad scrollt eingebettete Seiten nicht)
+(function(){var orig=window.scrollTo;window.scrollTo=function(x,y){var a=document.querySelector('.app');var top=(x&&typeof x==='object')?(x.top||0):(y||0);if(a){a.scrollTop=top}else if(orig)orig.apply(window,arguments)}})();

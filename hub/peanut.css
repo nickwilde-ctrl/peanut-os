@@ -1,6 +1,18 @@
 /* Anpassungen, wenn T3 Hub in PEANUT auf dem iPad quer laeuft (von PEANUT, nicht Teil von T3 Hub).
-   Die Reiter von T3 Hub sitzen in PEANUTs Seitenleiste, deshalb ist die untere Leiste hier ausgeblendet. */
-html,body{background:#1c1d1b}
+   - Die Reiter von T3 Hub sitzen in PEANUTs Seitenleiste, deshalb ist die untere Leiste hier ausgeblendet.
+   - Altes iPad-Safari scrollt eingebettete Seiten nicht: deshalb scrollt hier .app selbst.
+   - Querformat: volle Breite, Cockpit und Inhalte in zwei Spalten. */
+html,body{height:100%;overflow:hidden;background:#1c1d1b}
 nav.tabs{display:none!important}
-.app{max-width:720px;padding-bottom:28px}
-.hero{height:330px!important;aspect-ratio:auto!important}
+.app{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;max-width:none;margin:0;padding:0 20px 28px}
+
+/* Cockpit: Foto links, Instrument rechts */
+.cockpit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-column-gap:16px;column-gap:16px;align-items:stretch;padding-top:16px}
+.hero{height:auto!important;min-height:250px;aspect-ratio:auto!important;margin:0!important;border-radius:12px}
+.hero .cap{padding-bottom:20px}
+.cluster{margin-top:0!important}
+
+/* Inhalte in zwei Spalten, breite Teile ueber beide */
+.view{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-column-gap:20px;column-gap:20px;grid-row-gap:20px;row-gap:20px;align-items:start;padding-top:18px}
+.view>.demo-banner,.view>.tank-head,.view>.page-title,.view>.seg,.view>.btn.wide,.view>.hint,.view>.foot,.view>.soon-card,.view>.sec.full,.view>h1,.view>h2{grid-column:1/-1}
+.sheet{max-width:640px}
