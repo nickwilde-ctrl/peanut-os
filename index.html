@@ -18,77 +18,113 @@
 @font-face{font-family:Barlow;font-style:normal;font-weight:700;src:url(barlow-700.woff2) format("woff2")}
 /* PEANUT OS fuer iPad mini 2 (1024 x 768 Punkte, quer), Safari unter iOS 12.
    Bewusst nur alte CSS/JS-Funktionen: kein light-dark, kein color-mix, kein inset,
-   kein gap bei flex, kein ResizeObserver, kein ?. */
+   kein gap bei flex, kein ResizeObserver, kein ?., keine Pfeilfunktionen. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
 html,body{margin:0;height:100%;overflow:hidden;background:#000}
 body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button{font-family:Barlow,"Helvetica Neue",sans-serif;cursor:pointer}
 
-#scr{position:absolute;left:0;top:0;width:1024px;height:768px;-webkit-transform-origin:0 0;transform-origin:0 0;
-  --bg:#080b10;--menu:#1c212a;--card:#22262e;--amb:#ecb46c;--ink:#ffffff;--mut:#a9afb9;--nav:#77a6ff;--tel:#81db9b;
-  --line:rgba(169,175,185,.3);--ground:#151920;--block:#1d222b;--road:#2f3541;--water:#14202e;--park:#17241d;
+#scr{position:absolute;left:0;top:0;width:1024px;height:768px;overflow:hidden;-webkit-transform-origin:0 0;transform-origin:0 0;
+  --bg:#080b10;--menu:#1c212a;--card:#22262e;--amb:#ecb46c;--ink:#ffffff;--mut:#a9afb9;--nav:#77a6ff;--tel:#81db9b;--red:#ff7a6b;
+  --line:rgba(169,175,185,.3);--glass:rgba(28,33,42,.92);
   background:var(--bg);color:var(--ink)}
-#scr.day{--bg:#e4e7eb;--menu:#d2d6dc;--card:#ffffff;--amb:#a96b1c;--ink:#0b0e13;--mut:#5a606b;--nav:#2f6ee0;--tel:#23964a;
-  --line:rgba(90,96,107,.3);--ground:#eef0f2;--block:#e1e4e8;--road:#ffffff;--water:#cfe0f2;--park:#d7e9d6}
+#scr.day{--bg:#e4e7eb;--menu:#d2d6dc;--card:#ffffff;--amb:#a96b1c;--ink:#0b0e13;--mut:#5a606b;--nav:#2f6ee0;--tel:#23964a;--red:#c0392b;
+  --line:rgba(90,96,107,.3);--glass:rgba(255,255,255,.94)}
 
-/* Raster: Menue links, Karte oben, Musik unten */
+/* Menue */
 .menu{position:absolute;z-index:5;left:10px;top:10px;width:132px;height:748px;background:var(--menu);border-radius:20px;padding:8px;
   display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column}
 .nb{-webkit-box-flex:1;flex:1;margin-bottom:4px;border:0;border-radius:14px;background:transparent;color:var(--mut);
-  font:600 15px Barlow,"Helvetica Neue",sans-serif;display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;
-  -webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;padding:0;cursor:pointer}
+  font:600 16px Barlow,"Helvetica Neue",sans-serif;display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;
+  -webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;padding:0}
 .nb:last-child{margin-bottom:0}
-.nb svg{width:32px;height:32px;margin-bottom:6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nb svg{width:34px;height:34px;margin-bottom:6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .nb.on{background:var(--card);color:var(--amb)}
+.ver{position:absolute;left:10px;top:758px;width:132px;text-align:center;font-size:10px;line-height:10px;color:var(--mut)}
 
-.card{position:absolute;background:var(--card);border-radius:20px;overflow:hidden}
-.navc{left:152px;top:10px;width:862px;height:478px}
-.musc{left:152px;top:498px;width:862px;height:260px}
-
-.map{position:absolute;left:0;top:0;width:100%;height:100%}
-.turn{position:absolute;left:18px;top:18px;width:350px;background:var(--menu);border-radius:16px;padding:16px 20px}
-.turn .row{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
-.turn svg{width:70px;height:70px;margin-right:16px;flex:none;fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-.dist{font-size:50px;font-weight:700;line-height:1}
-.street{font-size:22px;font-weight:500;line-height:1.15;margin-top:4px}
-.then{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:18px;color:var(--mut)}
-.clock{position:absolute;right:18px;top:18px;background:var(--menu);border-radius:14px;padding:10px 18px;text-align:right;cursor:pointer}
-.clock b{display:block;font-size:40px;font-weight:600;line-height:1}
-.clock span{font-size:17px;color:var(--mut)}
-.eta{position:absolute;left:18px;bottom:18px;background:var(--menu);border-radius:14px;overflow:hidden;display:-webkit-box;display:flex}
-.eta div{padding:10px 22px}
-.eta div+div{border-left:1px solid var(--line)}
-.eta b{display:block;font-size:32px;font-weight:600;line-height:1.05;white-space:nowrap}
-.eta span{font-size:16px;color:var(--mut)}
-.eta .arr b{color:var(--tel)}
-
-.musc .inner{position:absolute;left:24px;top:24px;right:24px;bottom:24px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
-.cover{width:212px;height:212px;border-radius:14px;flex:none;margin-right:26px}
-.info{-webkit-box-flex:1;flex:1;min-width:0;margin-right:26px}
-.src{font-size:16px;color:var(--mut)}
-.src i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tel);margin-right:8px;vertical-align:1px}
-.ttl{font-size:36px;font-weight:600;line-height:1.08;margin:8px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.art{font-size:21px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:8px;border-radius:4px;background:var(--line);position:relative;margin-top:28px}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:41%;border-radius:4px;background:var(--amb)}
-.bar i:after{content:"";position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--amb)}
-.tim{display:-webkit-box;display:flex;-webkit-box-pack:justify;justify-content:space-between;font-size:16px;color:var(--mut);margin-top:8px}
-.ctls{flex:none;width:270px;display:-webkit-box;display:flex}
-.ctl{height:84px;-webkit-box-flex:1;flex:1;border:0;border-radius:16px;background:var(--menu);margin-left:10px;padding:0;cursor:pointer}
-.ctl:first-child{margin-left:0}
-.ctl.play{-webkit-box-flex:1.3;flex:1.3;background:var(--amb)}
-.ctl svg{width:38px;height:38px;fill:var(--ink);display:block;margin:auto}
-.ctl.play svg{fill:#080b10;width:44px;height:44px}
-.ctl:active,.nb:active,.clock:active{-webkit-transform:scale(.96);transform:scale(.96)}
-
-.ver{position:absolute;left:10px;top:758px;width:148px;text-align:center;font-size:10px;line-height:10px;color:var(--mut)}
-#err{display:none;position:fixed;left:0;right:0;top:0;z-index:99;background:#c0392b;color:#fff;font:16px/1.4 "Helvetica Neue",sans-serif;padding:10px 16px;white-space:pre-wrap}
-.toast{position:absolute;left:0;right:0;bottom:290px;text-align:center;pointer-events:none;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s}
-.toast span{display:inline-block;background:var(--amb);color:#080b10;font-size:21px;font-weight:600;padding:12px 24px;border-radius:14px}
-.toast.on{opacity:1}
-
-/* ---------- Ansicht Bus ---------- */
 .view{position:absolute;left:0;top:0;width:1024px;height:768px}
 .hide{display:none}
+.card{position:absolute;background:var(--card);border-radius:20px;overflow:hidden}
+.glass{background:var(--glass);border-radius:16px}
+.lbl{font-size:15px;font-weight:600;letter-spacing:.08em;color:var(--mut)}
+.ok{color:var(--tel)}
+button:active,.press:active{-webkit-transform:scale(.96);transform:scale(.96)}
+
+/* Karte */
+.mapbox{left:152px;top:10px;width:862px}
+#h-map{height:478px}
+#k-map{height:748px}
+.tmap{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:var(--menu)}
+.tl{position:absolute;left:0;top:0}
+.tt{position:absolute;width:256px;height:256px;overflow:hidden}
+.tt img{position:absolute;left:0;top:0;width:256px;height:256px}
+/* Nachts: helle OpenStreetMap-Karte dunkel einfaerben */
+#scr:not(.day) .tl{-webkit-filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6);filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+.me{position:absolute;left:0;top:0;width:44px;height:44px;display:none}
+.me svg{width:44px;height:44px;display:block}
+.attr{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--mut);background:var(--glass);padding:2px 7px;border-radius:6px}
+.spd{position:absolute;left:16px;top:16px;padding:12px 20px 12px 20px;min-width:170px}
+.spd b{font-size:62px;font-weight:700;line-height:1}
+.spd b small{font-size:22px;font-weight:600;color:var(--mut);margin-left:6px}
+.gps{font-size:16px;color:var(--mut);margin-top:4px;white-space:nowrap}
+.gps i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mut);margin-right:8px;vertical-align:0}
+.gps.fix i{background:var(--tel)}
+.gps.bad i{background:var(--red)}
+.clock{position:absolute;right:16px;top:16px;padding:10px 18px;text-align:right}
+.clock b{display:block;font-size:40px;font-weight:600;line-height:1}
+.clock span{font-size:17px;color:var(--mut)}
+.tourbox{position:absolute;left:16px;bottom:16px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;overflow:hidden}
+.tourbox div{padding:10px 20px}
+.tourbox div+div{border-left:1px solid var(--line)}
+.tourbox b{display:block;font-size:32px;font-weight:600;line-height:1.05;white-space:nowrap}
+.tourbox span{font-size:16px;color:var(--mut)}
+.tbtn{border:0;border-radius:12px;background:var(--amb);color:#080b10;font-weight:600;font-size:18px;height:50px;padding:0 20px;margin:0 10px}
+.tbtn.stop{background:var(--menu);color:var(--ink)}
+.ctrl{position:absolute;right:16px;bottom:40px;width:72px}
+.ctrl button{display:block;width:72px;height:72px;border:0;border-radius:16px;background:var(--glass);color:var(--ink);font-size:38px;font-weight:500;margin-top:10px;padding:0}
+.ctrl button svg{width:34px;height:34px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.ctrl button.on{color:var(--nav)}
+.kinfo{position:absolute;left:16px;bottom:16px;display:-webkit-box;display:flex}
+.kinfo div{padding:10px 20px}
+.kinfo div+div{border-left:1px solid var(--line)}
+.kinfo b{display:block;font-size:30px;font-weight:600;line-height:1.05}
+.kinfo span{font-size:15px;color:var(--mut)}
+.hint{position:absolute;left:50%;top:50%;width:520px;margin-left:-260px;margin-top:-60px;padding:18px 24px;text-align:center;font-size:19px;line-height:1.35;display:none}
+
+/* Radio klein (Startseite) */
+.radc{left:152px;top:498px;width:862px;height:260px}
+.radc .inner{position:absolute;left:24px;top:24px;right:24px;bottom:24px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
+.logo{width:212px;height:212px;border-radius:18px;flex:none;margin-right:28px;background:var(--amb);color:#080b10;
+  font-weight:700;font-size:64px;text-align:center;line-height:212px;letter-spacing:-.01em;overflow:hidden;white-space:nowrap}
+.rinfo{-webkit-box-flex:1;flex:1;min-width:0;margin-right:24px}
+.rsrc{font-size:16px;color:var(--mut)}
+.rname{font-size:36px;font-weight:600;line-height:1.05;margin:8px 0 6px;max-height:2.1em;overflow:hidden}
+.rbig .rname{font-size:32px}
+.rstat{font-size:20px;color:var(--mut)}
+.rstat.live{color:var(--tel)}
+.rstat.err{color:var(--red)}
+.ctls{flex:none;width:290px;display:-webkit-box;display:flex}
+.ctl{height:96px;-webkit-box-flex:1;flex:1;border:0;border-radius:16px;background:var(--menu);margin-left:10px;padding:0}
+.ctl:first-child{margin-left:0}
+.ctl.play{-webkit-box-flex:1.3;flex:1.3;background:var(--amb)}
+.ctl svg{width:40px;height:40px;fill:var(--ink);display:block;margin:auto}
+.ctl.play svg{fill:#080b10;width:46px;height:46px}
+
+/* Radio gross */
+.rbig{left:152px;top:10px;width:862px;height:200px}
+.rbig .inner{position:absolute;left:24px;top:22px;right:24px;bottom:22px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
+.rbig .logo{width:156px;height:156px;line-height:156px;font-size:46px}
+.grid{position:absolute;left:152px;top:220px;width:862px;height:538px}
+.st{position:absolute;width:164px;height:264px;border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:0;text-align:center}
+.st .sl{display:block;width:120px;height:120px;margin:28px auto 18px;border-radius:16px;background:var(--menu);color:var(--ink);font-weight:700;font-size:34px;line-height:120px;white-space:nowrap;overflow:hidden}
+.st .sn{display:block;font-size:20px;font-weight:600;line-height:1.2;padding:0 10px}
+.st .sr{display:block;font-size:15px;color:var(--mut);margin-top:4px}
+.st.on{background:var(--amb);color:#080b10}
+.st.on .sl{background:#080b10;color:var(--amb)}
+.st.on .sr{color:#3a2a14}
+
+/* Bus */
 .bus{position:absolute;left:152px;top:10px;width:862px;height:748px}
 .bstat{height:46px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:justify;justify-content:space-between;padding:0 4px}
 .chip{display:inline-block;background:var(--menu);color:var(--mut);font-size:16px;font-weight:500;padding:9px 16px;border-radius:12px}
@@ -100,136 +136,194 @@ body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text
 .tile:first-child{margin-left:0}
 .r1 .tile{height:238px}
 .r2 .tile{height:170px}
-.lbl{font-size:15px;font-weight:600;letter-spacing:.08em;color:var(--mut)}
 .val{font-size:58px;font-weight:600;line-height:1;margin-top:14px;white-space:nowrap}
 .val small{font-size:24px;font-weight:500;color:var(--mut);margin-left:4px}
 .sub{font-size:17px;color:var(--mut);margin-top:6px}
+.demo .val,.demo .pair b{opacity:.55}
 .gauge{position:absolute;left:20px;right:20px;bottom:22px}
 .track{height:10px;border-radius:5px;background:var(--line);position:relative}
 .track i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--amb)}
 .track b{position:absolute;top:-4px;bottom:-4px;border-radius:3px;border:2px solid var(--tel);opacity:.7}
 .scale{display:-webkit-box;display:flex;-webkit-box-pack:justify;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:7px}
-.ok{color:var(--tel)}
 .lamp{position:absolute;left:20px;right:20px;bottom:22px;height:46px;border-radius:12px;background:var(--menu);font-size:17px;font-weight:600;color:var(--tel);text-align:center;line-height:46px}
 .lamp i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--tel);margin-right:10px;vertical-align:0}
 .pair{display:-webkit-box;display:flex;margin-top:14px}
 .pair div{-webkit-box-flex:1;flex:1}
 .pair b{display:block;font-size:46px;font-weight:600;line-height:1}
+.pair b.tkm,.pair b.ttime{font-size:38px;white-space:nowrap}
+.pair b small{font-size:20px;color:var(--mut);font-weight:500}
 .pair span{font-size:16px;color:var(--mut)}
 .r2 .val{font-size:46px}
-.tbtn{position:absolute;right:16px;top:14px;border:0;border-radius:12px;background:var(--amb);color:#080b10;font:600 17px Barlow,"Helvetica Neue",sans-serif;padding:10px 18px;cursor:pointer}
-.tbtn.stop{background:var(--menu);color:var(--ink)}
-.book{height:254px;margin-top:10px;background:var(--card);border-radius:20px;padding:18px 20px}
+.tile .tbtn{position:absolute;right:14px;top:10px;height:44px;font-size:17px;margin:0;padding:0 16px}
+.book{height:254px;margin-top:10px;background:var(--card);border-radius:20px;padding:16px 20px;position:relative}
 .bhead{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:justify;justify-content:space-between}
-.addb{border:0;border-radius:12px;background:var(--menu);color:var(--ink);font:600 17px Barlow,"Helvetica Neue",sans-serif;height:48px;padding:0 18px;margin-left:10px;cursor:pointer}
-.addb em{font-style:normal;color:var(--amb);margin-right:6px;font-size:20px}
+.addb{border:0;border-radius:12px;background:var(--menu);color:var(--ink);font-weight:600;font-size:18px;height:50px;padding:0 20px;margin-left:10px}
+.addb em{font-style:normal;color:var(--amb);margin-right:6px;font-size:21px}
+.blist{position:absolute;left:20px;right:20px;top:78px;bottom:10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .entry{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-size:19px}
-.entry:first-of-type{margin-top:12px}
 .entry .tag{width:96px;flex:none;font-size:15px;font-weight:600;color:var(--amb)}
 .entry .txt{-webkit-box-flex:1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .entry .dt{flex:none;color:var(--mut);font-size:16px;margin-left:16px}
-.tile:active,.addb:active,.tbtn:active{-webkit-transform:scale(.98);transform:scale(.98)}
+.empty{color:var(--mut);font-size:18px;padding:14px 0;border-top:1px solid var(--line)}
+
+/* Einstellungen */
+.set{position:absolute;left:152px;top:10px;width:862px;height:748px}
+.sbox{background:var(--card);border-radius:20px;padding:20px 24px;margin-bottom:10px}
+.sbox h2{margin:0 0 6px;font-size:24px;font-weight:600}
+.sbox p{margin:0;font-size:18px;line-height:1.4;color:var(--mut)}
+.srow{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;margin-top:14px}
+.seg{display:-webkit-box;display:flex;background:var(--menu);border-radius:14px;padding:4px}
+.seg button{border:0;background:transparent;color:var(--mut);font-size:19px;font-weight:600;height:52px;padding:0 26px;border-radius:11px}
+.seg button.on{background:var(--card);color:var(--amb)}
+.sbtn{border:0;border-radius:14px;background:var(--amb);color:#080b10;font-size:19px;font-weight:600;height:56px;padding:0 24px;margin-right:12px}
+.sbtn.sec{background:var(--menu);color:var(--ink)}
+.snote{font-size:18px;color:var(--mut);margin-left:6px}
+.tips p{margin-top:6px}
+.tips b{color:var(--ink);font-weight:600}
+
+/* Hinweis und Dialog */
+.toast{position:absolute;z-index:20;left:0;right:0;bottom:290px;text-align:center;pointer-events:none;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s}
+.toast span{display:inline-block;background:var(--amb);color:#080b10;font-size:21px;font-weight:600;padding:12px 24px;border-radius:14px}
+.toast.on{opacity:1}
+.dlg{position:absolute;z-index:30;left:0;top:0;width:1024px;height:768px;background:rgba(0,0,0,.6);display:none}
+.dlg.on{display:block}
+.dbox{position:absolute;left:212px;top:40px;width:600px;background:var(--card);border-radius:20px;padding:22px 24px}
+.dbox h2{margin:0 0 4px;font-size:26px}
+.dbox p{margin:0 0 14px;color:var(--mut);font-size:17px}
+.dbox input{width:100%;height:60px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:500 22px Barlow,"Helvetica Neue",sans-serif;padding:0 16px;outline:none;-webkit-appearance:none}
+.dbox input:focus{border-color:var(--amb)}
+.dact{text-align:right;margin-top:16px}
+.dact button{margin:0 0 0 10px}
+#err{display:none;position:fixed;left:0;right:0;top:0;z-index:99;background:#c0392b;color:#fff;font:16px/1.4 "Helvetica Neue",sans-serif;padding:10px 16px;white-space:pre-wrap}
 </style>
 </head>
 <body>
 <div id="scr">
   <nav class="menu" id="menu"></nav>
-  <div class="ver">Version 6</div>
+  <div class="ver">Version 7</div>
 
+  <!-- ===== Start ===== -->
   <div class="view" id="v-home">
-
-  <section class="card navc">
-    <svg class="map" id="map" viewBox="0 0 862 478" preserveAspectRatio="xMidYMid slice"></svg>
-    <div class="turn">
-      <div class="row">
-        <svg viewBox="0 0 76 76"><path d="M22 70V38a12 12 0 0 1 12-12h26"/><path d="M48 12l14 14-14 14"/></svg>
-        <div><div class="dist">400 m</div><div class="street">Rechts auf Lindenallee</div></div>
+    <section class="card mapbox" id="h-map">
+      <div class="mapslot"></div>
+      <div class="spd glass"><b><span class="kmh">–</span><small>km/h</small></b><div class="gps"><i></i><span class="gpst">Suche GPS …</span></div></div>
+      <div class="clock glass press" id="clock"><b class="time">--:--</b><span class="date"></span></div>
+      <div class="tourbox glass">
+        <div><b class="tkm">0,0 km</b><span>Tour</span></div>
+        <div><b class="ttime">0:00</b><span>Fahrzeit</span></div>
+        <button class="tbtn tourbtn">Start</button>
       </div>
-      <div class="then">Danach 2,1 km geradeaus</div>
-    </div>
-    <div class="clock" id="clock"><b id="time">--:--</b><span id="date"></span></div>
-    <div class="eta">
-      <div class="arr"><b>19:27</b><span>Ankunft</span></div>
-      <div><b>38 min</b><span>Fahrzeit</span></div>
-      <div><b>42 km</b><span>Strecke</span></div>
-    </div>
-  </section>
+      <div class="attr">© OpenStreetMap-Mitwirkende</div>
+    </section>
 
-  <section class="card musc">
-    <div class="inner">
-      <svg class="cover" viewBox="0 0 200 200">
-        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f3a"/><stop offset="1" stop-color="#5a4128"/></linearGradient></defs>
-        <rect width="200" height="200" fill="url(#sky)"/>
-        <circle cx="132" cy="104" r="38" fill="#ecb46c"/>
-        <path d="M0 140 Q50 104 100 128 T200 118 V200 H0Z" fill="#1c212a"/>
-        <path d="M0 162 Q70 140 130 158 T200 152 V200 H0Z" fill="#0d1015"/>
-        <rect x="20" y="166" width="160" height="2" fill="#ecb46c" opacity=".55"/>
-      </svg>
-      <div class="info">
-        <div class="src"><i></i>iPhone · Apple Music</div>
-        <div class="ttl">Küstenstraße</div>
-        <div class="art">Die Wanderer · Sommerfahrt</div>
-        <div class="bar"><i></i></div>
-        <div class="tim"><span>1:38</span><span>-2:21</span></div>
+    <section class="card radc">
+      <div class="inner">
+        <div class="logo rlogo">DLF</div>
+        <div class="rinfo">
+          <div class="rsrc">Radio · über Internet</div>
+          <div class="rname">Deutschlandfunk</div>
+          <div class="rstat">Gestoppt</div>
+        </div>
+        <div class="ctls">
+          <button class="ctl rprev" aria-label="Vorheriger Sender"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button>
+          <button class="ctl play rplay" aria-label="Abspielen"><svg viewBox="0 0 40 40" class="rico"><path d="M12 7v26l22-13z"/></svg></button>
+          <button class="ctl rnext" aria-label="Nächster Sender"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button>
+        </div>
       </div>
-      <div class="ctls">
-        <button class="ctl" aria-label="Vorheriger Titel"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button>
-        <button class="ctl play" id="play" aria-label="Pause"><svg viewBox="0 0 40 40" id="playico"></svg></button>
-        <button class="ctl" aria-label="Nächster Titel"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button>
-      </div>
-    </div>
-  </section>
-
-
+    </section>
   </div>
 
+  <!-- ===== Karte ===== -->
+  <div class="view hide" id="v-map">
+    <section class="card mapbox" id="k-map">
+      <div class="mapslot"></div>
+      <div class="spd glass"><b><span class="kmh">–</span><small>km/h</small></b><div class="gps"><i></i><span class="gpst">Suche GPS …</span></div></div>
+      <div class="clock glass"><b class="time">--:--</b><span class="date"></span></div>
+      <div class="ctrl">
+        <button id="zin" aria-label="Vergrößern">+</button>
+        <button id="zout" aria-label="Verkleinern">−</button>
+        <button id="ctr" class="on" aria-label="Zu meinem Standort"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="8"/><path d="M17 2v6M17 26v6M2 17h6M26 17h6"/></svg></button>
+      </div>
+      <div class="kinfo glass">
+        <div><b class="kdir">–</b><span>Richtung</span></div>
+        <div><b class="kalt">–</b><span>Höhe</span></div>
+        <div><b class="tkm">0,0 km</b><span>Tour</span></div>
+      </div>
+      <div class="hint glass" id="hint"></div>
+      <div class="attr">© OpenStreetMap-Mitwirkende</div>
+    </section>
+  </div>
+
+  <!-- ===== Radio ===== -->
+  <div class="view hide" id="v-radio">
+    <section class="card rbig">
+      <div class="inner">
+        <div class="logo rlogo">DLF</div>
+        <div class="rinfo">
+          <div class="rsrc">Radio · Lautstärke mit den iPad-Tasten</div>
+          <div class="rname">Deutschlandfunk</div>
+          <div class="rstat">Gestoppt</div>
+        </div>
+        <div class="ctls">
+          <button class="ctl rprev" aria-label="Vorheriger Sender"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button>
+          <button class="ctl play rplay" aria-label="Abspielen"><svg viewBox="0 0 40 40" class="rico"><path d="M12 7v26l22-13z"/></svg></button>
+          <button class="ctl rnext" aria-label="Nächster Sender"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- ===== Bus ===== -->
   <div class="view hide" id="v-bus">
    <div class="bus">
     <div class="bstat">
-      <span class="chip"><i></i>Beispielwerte · Bordcomputer noch nicht verbunden</span>
-      <span class="btime" id="btime">--:--<span id="bdate"></span></span>
+      <span class="chip"><i></i>Motorwerte sind Beispiele · Bordcomputer noch nicht verbunden</span>
+      <span class="btime"><span class="time" style="font-size:30px;color:var(--ink);font-weight:600;margin:0">--:--</span><span class="date"></span></span>
     </div>
 
     <div class="brow r1">
-      <div class="tile">
+      <div class="tile demo">
         <div class="lbl">KÜHLUNG</div>
         <div class="val">87<small>°C</small></div>
-        <div class="sub ok">normal</div>
+        <div class="sub">Beispiel</div>
         <div class="gauge"><div class="track"><b style="left:58%;width:25%"></b><i style="width:72%"></i></div><div class="scale"><span>40</span><span>120</span></div></div>
       </div>
-      <div class="tile">
+      <div class="tile demo">
         <div class="lbl">BATTERIE</div>
         <div class="val">12,6<small>V</small></div>
-        <div class="sub">Starterbatterie</div>
+        <div class="sub">Beispiel</div>
         <div class="gauge"><div class="track"><b style="left:37%;width:45%"></b><i style="width:52%"></i></div><div class="scale"><span>11</span><span>15</span></div></div>
       </div>
-      <div class="tile">
+      <div class="tile demo">
         <div class="lbl">TANK</div>
         <div class="val">38<small>l</small></div>
-        <div class="sub">von 60 l · ca. 340 km</div>
+        <div class="sub">Beispiel · von 60 l</div>
         <div class="gauge"><div class="track"><i style="width:63%"></i></div><div class="scale"><span>leer</span><span>voll</span></div></div>
       </div>
-      <div class="tile">
+      <div class="tile demo">
         <div class="lbl">ÖLDRUCK</div>
-        <div class="val ok">OK</div>
-        <div class="sub">Druckschalter</div>
+        <div class="val">OK</div>
+        <div class="sub">Beispiel</div>
         <div class="lamp"><i></i>Warnleuchte aus</div>
       </div>
     </div>
 
     <div class="brow r2">
       <div class="tile">
-        <div class="lbl">TEMPERATUR</div>
-        <div class="pair"><div><b>19°</b><span>Innen</span></div><div><b>6°</b><span>Außen</span></div></div>
+        <div class="lbl">TEMPO (GPS)</div>
+        <div class="val"><span class="kmh">–</span><small>km/h</small></div>
+        <div class="sub gpst">Suche GPS …</div>
       </div>
-      <div class="tile">
+      <div class="tile demo">
         <div class="lbl">DREHZAHL</div>
         <div class="val">2.350<small>U/min</small></div>
+        <div class="sub">Beispiel</div>
       </div>
       <div class="tile">
         <div class="lbl">TOUR</div>
-        <button class="tbtn stop" id="tour">Stopp</button>
-        <div class="pair"><div><b>42<small style="font-size:20px;color:var(--mut)"> km</small></b><span>Strecke</span></div><div><b>0:38</b><span>Fahrzeit</span></div></div>
+        <button class="tbtn tourbtn">Start</button>
+        <div class="pair"><div><b class="tkm">0,0 km</b><span>Strecke</span></div><div><b class="ttime">0:00</b><span>Fahrzeit</span></div></div>
       </div>
     </div>
 
@@ -238,14 +332,44 @@ body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text
         <div class="lbl">BORDBUCH</div>
         <div><button class="addb" data-t="Tanken"><em>+</em>Tanken</button><button class="addb" data-t="Service"><em>+</em>Service</button><button class="addb" data-t="Notiz"><em>+</em>Notiz</button></div>
       </div>
-      <div class="entry"><span class="tag">TANKEN</span><span class="txt">46,2 l · 81,30 € · Aral Lindenallee</span><span class="dt">28. Nov.</span></div>
-      <div class="entry"><span class="tag">NOTIZ</span><span class="txt">Schiebetür quietscht oben, mal fetten</span><span class="dt">24. Nov.</span></div>
-      <div class="entry"><span class="tag">SERVICE</span><span class="txt">Ölwechsel 20W-50, neuer Ölfilter</span><span class="dt">2. Nov.</span></div>
+      <div class="blist" id="blist"></div>
     </div>
    </div>
   </div>
 
-  <div class="toast" id="toast"><span>Diese Ansicht kommt nach deiner Freigabe</span></div>
+  <!-- ===== Einstellungen ===== -->
+  <div class="view hide" id="v-set">
+   <div class="set">
+    <div class="sbox">
+      <h2>Anzeige</h2>
+      <p>„Automatisch“ wechselt bei Sonnenaufgang und Sonnenuntergang zwischen hell und dunkel.</p>
+      <div class="srow"><div class="seg" id="mode"><button data-m="auto">Automatisch</button><button data-m="day">Tag</button><button data-m="night">Nacht</button></div><span class="snote" id="sunnote"></span></div>
+    </div>
+    <div class="sbox">
+      <h2>Karte ohne Internet</h2>
+      <p>PEANUT merkt sich jedes Kartenstück, das du schon einmal gesehen hast. Ohne Netz zeigt es diese Stücke weiter an, notfalls etwas gröber. Tipp: Vor einer Fahrt die Gegend im WLAN einmal in der Karte anschauen.</p>
+      <div class="srow"><button class="sbtn sec" id="tclear">Kartenspeicher leeren</button><span class="snote" id="tcount"></span></div>
+    </div>
+    <div class="sbox tips">
+      <h2>Tipps fürs Auto</h2>
+      <p><b>Bildschirm soll anbleiben:</b> iPad-Einstellungen → Anzeige &amp; Helligkeit → Automatische Sperre → Nie.</p>
+      <p><b>Kein GPS?</b> iPad-Einstellungen → Datenschutz → Ortungsdienste → Safari-Websites → „Beim Verwenden der App“.</p>
+      <p><b>Radio braucht Internet,</b> zum Beispiel über den Hotspot deines Handys.</p>
+    </div>
+    <div class="sbox">
+      <h2>PEANUT</h2>
+      <div class="srow"><button class="sbtn sec" id="reload">Neu laden</button><span class="snote">Version 7 · Bordbuch und Tour bleiben gespeichert</span></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="dlg" id="dlg"><div class="dbox">
+    <h2 id="dtitle">Tanken</h2><p id="dsub"></p>
+    <input id="dinput" type="text" autocomplete="off" autocorrect="off">
+    <div class="dact"><button class="sbtn sec" id="dno">Abbrechen</button><button class="sbtn" id="dyes">Speichern</button></div>
+  </div></div>
+
+  <div class="toast" id="toast"><span>Hinweis</span></div>
 </div>
 
 <div id="err"></div>
@@ -256,83 +380,263 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
 <script>
 (function(){
   var scr=document.getElementById('scr');
+  function $(id){return document.getElementById(id)}
+  function all(sel){return scr.querySelectorAll(sel)}
+  function setAll(sel,t){var e=all(sel);for(var i=0;i<e.length;i++)e[i].textContent=t}
+  function load(k,d){try{var v=localStorage.getItem('peanut-'+k);return v?JSON.parse(v):d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem('peanut-'+k,JSON.stringify(v))}catch(e){}}
+  function on(el,ev,fn){el.addEventListener(ev,fn)}
+  function onAll(sel,fn){var e=all(sel);for(var i=0;i<e.length;i++)on(e[i],'click',fn)}
+  function two(n){return n<10?'0'+n:''+n}
+  function num(x,d){return x.toFixed(d).replace('.',',')}
 
-  // Auf jede Bildschirmgroesse einpassen (iPad quer = 1024 x 768, dann Faktor 1)
+  // ---------- Bildschirm einpassen (iPad quer = Faktor 1) ----------
+  var K=1;
   function fit(){
-    var k=Math.min(window.innerWidth/1024,window.innerHeight/768);
-    var x=(window.innerWidth-1024*k)/2,y=(window.innerHeight-768*k)/2;
-    var t='translate('+x+'px,'+y+'px) scale('+k+')';
+    var a=document.activeElement;if(a&&a.tagName==='INPUT')return; // Tastatur offen: nicht verkleinern
+    K=Math.min(window.innerWidth/1024,window.innerHeight/768);
+    var x=(window.innerWidth-1024*K)/2,y=(window.innerHeight-768*K)/2;
+    var t='translate('+x+'px,'+y+'px) scale('+K+')';
     scr.style.webkitTransform=t;scr.style.transform=t;
   }
-  window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300)});fit();
+  on(window,'resize',fit);on(window,'orientationchange',function(){setTimeout(fit,300)});fit();
 
-  // Menue
+  var toast=$('toast'),tt;
+  function say(t){toast.firstChild.textContent=t;toast.className='toast on';clearTimeout(tt);tt=setTimeout(function(){toast.className='toast'},2200)}
+
+  // ---------- Menue ----------
   var icons={
     home:'<path d="M4 14 15 5l11 9"/><path d="M7 12v13h16V12"/><path d="M12 25v-7h6v7"/>',
-    nav:'<path d="M15 3 25 26l-10-5-10 5z"/>',
-    music:'<path d="M11 23V7l14-3v16"/><circle cx="8" cy="23" r="3.5"/><circle cx="22" cy="20" r="3.5"/>',
-    tel:'<path d="M7 4h5l2 6-3 2a15 15 0 0 0 7 7l2-3 6 2v5a2 2 0 0 1-2 2C14 25 5 16 5 6a2 2 0 0 1 2-2z"/>',
+    map:'<path d="M3 7l8-3 8 3 8-3v19l-8 3-8-3-8 3z"/><path d="M11 4v19M19 7v19"/>',
+    radio:'<rect x="3" y="11" width="24" height="15" rx="3"/><circle cx="19.5" cy="18.5" r="3.5"/><path d="M7.5 16h5M7.5 20h5M8 11l14-6"/>',
     bus:'<rect x="4" y="5" width="22" height="17" rx="4"/><path d="M4 14h22M10 5v9M20 5v9"/><circle cx="9" cy="25" r="2"/><circle cx="21" cy="25" r="2"/>',
-    cam:'<rect x="3" y="9" width="24" height="16" rx="3"/><path d="M10 9l2-4h6l2 4"/><circle cx="15" cy="17" r="4.5"/>',
     set:'<circle cx="15" cy="15" r="4"/><path d="M15 3v4M15 23v4M3 15h4M23 15h4M6.5 6.5l2.8 2.8M20.7 20.7l2.8 2.8M6.5 23.5l2.8-2.8M20.7 9.3l2.8-2.8"/>'
   };
-  var items=[['home','Home'],['nav','Navigation'],['music','Musik'],['tel','Telefon'],['bus','Bus'],['cam','Kamera'],['set','Einstellungen']];
-  var menu=document.getElementById('menu'),html='';
-  for(var i=0;i<items.length;i++){html+='<button class="nb'+(i?'':' on')+'" data-k="'+items[i][0]+'"><svg viewBox="0 0 30 30">'+icons[items[i][0]]+'</svg>'+items[i][1]+'</button>';}
+  var items=[['home','Start'],['map','Karte'],['radio','Radio'],['bus','Bus'],['set','Einstellungen']];
+  var menu=$('menu'),html='';
+  for(var i=0;i<items.length;i++)html+='<button class="nb'+(i?'':' on')+'" data-k="'+items[i][0]+'"><svg viewBox="0 0 30 30">'+icons[items[i][0]]+'</svg>'+items[i][1]+'</button>';
   menu.innerHTML=html;
-  var toast=document.getElementById('toast'),tt;
-  menu.addEventListener('click',function(e){
-    var b=e.target.closest('.nb');if(!b)return;
-    var all=menu.querySelectorAll('.nb');for(var j=0;j<all.length;j++)all[j].className='nb';
-    b.className='nb on';clearTimeout(tt);
-    var k=b.getAttribute('data-k'),bus=k==='bus';
-    document.getElementById('v-home').className='view'+(bus?' hide':'');
-    document.getElementById('v-bus').className='view'+(bus?'':' hide');
-    if(k!=='home'&&!bus){toast.firstChild.textContent='Diese Ansicht kommt nach deiner Freigabe';toast.className='toast on';tt=setTimeout(function(){toast.className='toast'},1800)}else toast.className='toast';
-  });
+  var view='home';
+  function show(k){
+    view=k;
+    var b=menu.querySelectorAll('.nb');for(var j=0;j<b.length;j++)b[j].className='nb'+(b[j].getAttribute('data-k')===k?' on':'');
+    var v=['home','map','radio','bus','set'];
+    for(var j=0;j<v.length;j++)$('v-'+v[j]).className='view'+(v[j]===k?'':' hide');
+    if(k==='home'||k==='map')Map.attach(k==='home'?'h-map':'k-map');
+    if(k==='set')countTiles();
+  }
+  on(menu,'click',function(e){var b=e.target.closest('.nb');if(b)show(b.getAttribute('data-k'))});
 
-  // Play/Pause
-  var playing=true,pi=document.getElementById('playico'),pb=document.getElementById('play');
-  function setPlay(){pi.innerHTML=playing?'<rect x="10" y="8" width="7" height="24" rx="2"/><rect x="23" y="8" width="7" height="24" rx="2"/>':'<path d="M12 7v26l22-13z"/>';pb.setAttribute('aria-label',playing?'Pause':'Wiedergabe')}
-  setPlay();pb.addEventListener('click',function(){playing=!playing;setPlay()});
-
-
-  // Bus: Tour Start/Stopp und Bordbuch-Knoepfe (noch ohne Speichern)
-  var tour=document.getElementById('tour'),on=true;
-  tour.addEventListener('click',function(){on=!on;tour.textContent=on?'Stopp':'Start';tour.className='tbtn'+(on?' stop':'')});
-  var adds=document.querySelectorAll('.addb');
-  for(var a=0;a<adds.length;a++)adds[a].addEventListener('click',function(){
-    toast.firstChild.textContent='Eintragen kommt nach deiner Freigabe';toast.className='toast on';clearTimeout(tt);tt=setTimeout(function(){toast.className='toast'},1800)});
-
-  // Echte Uhrzeit vom iPad; Tippen auf die Uhr wechselt Tag/Nacht
+  // ---------- Uhr ----------
   var tage=['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'],mon=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
-  function two(n){return n<10?'0'+n:''+n}
-  function tick(){var d=new Date();document.getElementById('time').textContent=two(d.getHours())+':'+two(d.getMinutes());
-    document.getElementById('date').textContent=tage[d.getDay()]+', '+d.getDate()+'. '+mon[d.getMonth()];
-    document.getElementById('btime').firstChild.nodeValue=two(d.getHours())+':'+two(d.getMinutes());
-    document.getElementById('bdate').textContent=tage[d.getDay()]+', '+d.getDate()+'. '+mon[d.getMonth()]}
-  tick();setInterval(tick,5000);
-  document.getElementById('clock').addEventListener('click',function(){scr.className=scr.className==='day'?'':'day'});
+  function fdate(d){return tage[d.getDay()]+', '+d.getDate()+'. '+mon[d.getMonth()]}
+  function tick(){var d=new Date();setAll('.time',two(d.getHours())+':'+two(d.getMinutes()));setAll('.date',fdate(d));tourShow();autoMode()}
 
-  // Beispielkarte
-  var s=7;function rnd(){s=s*16807%2147483647;return s/2147483647}
-  var m='<rect width="862" height="478" style="fill:var(--ground)"/><path d="M560 500 C620 410 760 430 900 380 V500Z" style="fill:var(--water)"/>';
-  for(var x=-20;x<900;x+=86){for(var y=-20;y<500;y+=74){
-    var w=54+rnd()*20,h=44+rnd()*18,f=rnd()<.08?'var(--park)':'var(--block)';
-    m+='<rect x="'+(x+rnd()*8).toFixed(1)+'" y="'+(y+rnd()*8).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="6" style="fill:'+f+'"/>';
-  }}
-  var roads=['M-20 150 L900 110','M-20 340 C260 320 440 370 900 310','M210 -20 L250 500','M520 -20 C510 180 545 300 535 500','M740 -20 L775 500','M-20 238 L900 242'];
-  for(var r=0;r<roads.length;r++)m+='<path d="'+roads[r]+'" fill="none" style="stroke:var(--road)" stroke-width="16" stroke-linecap="round"/>';
-  var route='M440 500 C442 440 448 390 460 356 C472 328 510 326 532 324 L535 228 C538 172 566 138 650 124 L900 96';
-  m+='<path d="'+route+'" fill="none" style="stroke:var(--bg)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'+
-     '<path d="'+route+'" fill="none" style="stroke:var(--nav)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'+
-     '<circle cx="446" cy="410" r="30" style="fill:var(--nav)" opacity=".22"/><circle cx="446" cy="410" r="20" fill="#fff"/>'+
-     '<path d="M446 394 L458 420 L446 414 L434 420Z" style="fill:var(--nav)"/>';
-  document.getElementById('map').innerHTML=m;
-// Offline: Seite im iPad speichern (sw.js)
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){r.update()});
-  var had=!!navigator.serviceWorker.controller,done=false;
-  navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!done){done=true;location.reload()}})}
+  // ---------- Tag / Nacht ----------
+  var mode=load('mode','auto'),pos=load('pos',null);
+  function rad(x){return x*Math.PI/180}function deg(x){return x*180/Math.PI}
+  // Sonnenauf- und -untergang in Ortszeit (Stunden), einfache Naeherung
+  function sun(lat,lon,d,rise){
+    var N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),lh=lon/15,t=N+((rise?6:18)-lh)/24;
+    var M=0.9856*t-3.289,L=(M+1.916*Math.sin(rad(M))+0.020*Math.sin(rad(2*M))+282.634+720)%360;
+    var RA=(deg(Math.atan(0.91764*Math.tan(rad(L))))+720)%360;RA=(RA+Math.floor(L/90)*90-Math.floor(RA/90)*90)/15;
+    var sd=0.39782*Math.sin(rad(L)),cd=Math.cos(Math.asin(sd));
+    var ch=(Math.cos(rad(90.833))-sd*Math.sin(rad(lat)))/(cd*Math.cos(rad(lat)));
+    if(ch>1)return rise?99:-99;if(ch<-1)return rise?-99:99;
+    var H=(rise?360-deg(Math.acos(ch)):deg(Math.acos(ch)))/15,T=H+RA-0.06571*t-6.622;
+    return ((T-lh-d.getTimezoneOffset()/60)%24+48)%24;
+  }
+  function hm(h){var m=Math.round(h*60);return two(Math.floor(m/60)%24)+':'+two(m%60)}
+  function autoMode(){
+    var day;
+    if(mode==='auto'){
+      var p=pos||{lat:51.2,lon:10.4},d=new Date(),h=d.getHours()+d.getMinutes()/60,r=sun(p.lat,p.lon,d,true),s=sun(p.lat,p.lon,d,false);
+      day=h>=r&&h<s;$('sunnote').textContent=(r>-50&&r<50)?'Hell von '+hm(r)+' bis '+hm(s)+' Uhr':'';
+    }else{day=mode==='day';$('sunnote').textContent=''}
+    var c=day?'day':'';if(scr.className!==c){scr.className=c;Map.restyle()}
+  }
+  function showMode(){var b=$('mode').querySelectorAll('button');for(var i=0;i<b.length;i++)b[i].className=b[i].getAttribute('data-m')===mode?'on':''}
+  on($('mode'),'click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.getAttribute('data-m');save('mode',mode);showMode();autoMode()});
+  on($('clock'),'click',function(){mode=scr.className==='day'?'night':'day';save('mode',mode);showMode();autoMode();say(mode==='day'?'Tag-Ansicht':'Nacht-Ansicht')});
+
+  // ---------- Karte (eigene, leichte Kartenanzeige mit Kartenteilen) ----------
+  var Map=(function(){
+    var el=document.createElement('div');el.className='tmap';
+    var tl=document.createElement('div');tl.className='tl';el.appendChild(tl);
+    var me=document.createElement('div');me.className='me';
+    me.innerHTML='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#77a6ff" opacity=".25"/><circle cx="22" cy="22" r="13" fill="#fff"/><path id="arrow" d="M22 11 L30 30 L22 25.5 L14 30Z" fill="#2f6ee0"/></svg>';
+    el.appendChild(me);
+    var c=pos?{lat:pos.lat,lon:pos.lon}:{lat:51.2,lon:10.4},z=pos?15:6,follow=true,tiles={},slot=null;
+    function W(z){return 256*Math.pow(2,z)}
+    function lx(lon,z){return (lon+180)/360*W(z)}
+    function ly(lat,z){var s=Math.sin(rad(lat));return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*W(z)}
+    function xl(x,z){return x/W(z)*360-180}
+    function yl(y,z){var n=Math.PI-2*Math.PI*y/W(z);return deg(Math.atan(0.5*(Math.exp(n)-Math.exp(-n))))}
+    function style(){return 'osm'}
+    function url(st,z,x,y){return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
+    function mk(st,z,x,y){
+      var d=document.createElement('div');d.className='tt';var im=document.createElement('img');im.crossOrigin='anonymous';
+      var up=0;
+      function set(){var s=Math.pow(2,up),pz=z-up,px=Math.floor(x/s),py=Math.floor(y/s);
+        im.style.width=im.style.height=(256*s)+'px';im.style.left=(-(x-px*s)*256)+'px';im.style.top=(-(y-py*s)*256)+'px';im.src=url(st,pz,px,py)}
+      im.onerror=function(){if(up<5&&z-up>0){up++;set()}else im.style.visibility='hidden'}; // ohne Netz: groebere Karte vergroessern
+      set();d.appendChild(im);return d;
+    }
+    function render(){
+      if(!slot)return;var w=slot.clientWidth,h=slot.clientHeight;if(!w)return;
+      var cx=lx(c.lon,z),cy=ly(c.lat,z),x0=cx-w/2,y0=cy-h/2,n=Math.pow(2,z),st=style(),need={};
+      for(var tx=Math.floor(x0/256);tx<=Math.floor((x0+w)/256);tx++)for(var ty=Math.floor(y0/256);ty<=Math.floor((y0+h)/256);ty++){
+        if(ty<0||ty>=n)continue;var wx=((tx%n)+n)%n,k=st+'/'+z+'/'+wx+'/'+ty+'/'+tx;need[k]=1;
+        var t=tiles[k];if(!t){t=tiles[k]=mk(st,z,wx,ty);tl.appendChild(t)}
+        t.style.left=Math.round(tx*256-x0)+'px';t.style.top=Math.round(ty*256-y0)+'px';
+      }
+      for(var k in tiles)if(!need[k]){tl.removeChild(tiles[k]);delete tiles[k]}
+      if(pos){me.style.display='block';var mx=lx(pos.lon,z)-x0-22,my=ly(pos.lat,z)-y0-22;
+        var tr='translate('+Math.round(mx)+'px,'+Math.round(my)+'px)';me.style.webkitTransform=tr;me.style.transform=tr;
+        var a=me.querySelector('path');if(pos.head!=null&&pos.kmh>3){a.style.display='';a.setAttribute('transform','rotate('+pos.head+' 22 22)')}else a.style.display='none'}
+      var cb=$('ctr');if(cb)cb.className=follow?'on':'';
+    }
+    // Verschieben mit dem Finger (und mit der Maus fuer die Vorschau am Mac)
+    var drag=null;
+    function start(x,y){drag={x:x,y:y}}
+    function move(x,y){if(!drag)return;var dx=(x-drag.x)/K,dy=(y-drag.y)/K;drag={x:x,y:y};
+      if(slot&&slot.parentNode.id==='h-map')return;
+      follow=false;c={lon:xl(lx(c.lon,z)-dx,z),lat:yl(ly(c.lat,z)-dy,z)};render()}
+    function end(){drag=null}
+    on(el,'touchstart',function(e){start(e.touches[0].clientX,e.touches[0].clientY)});
+    on(el,'touchmove',function(e){e.preventDefault();move(e.touches[0].clientX,e.touches[0].clientY)});
+    on(el,'touchend',end);
+    on(el,'mousedown',function(e){start(e.clientX,e.clientY)});on(window,'mousemove',function(e){move(e.clientX,e.clientY)});on(window,'mouseup',end);
+    on(el,'click',function(){if(slot&&slot.parentNode.id==='h-map')show('map')});
+    return {
+      attach:function(id){var s=$(id).querySelector('.mapslot');s.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';
+        slot=s;s.appendChild(el);render()},
+      render:render,
+      restyle:function(){render()},
+      gps:function(){if(follow&&pos){c={lat:pos.lat,lon:pos.lon};if(z<12)z=15}render()},
+      zoom:function(d){z=Math.max(4,Math.min(19,z+d));render()},
+      center:function(){follow=true;if(pos){c={lat:pos.lat,lon:pos.lon};if(z<12)z=15}else say('Noch kein GPS-Signal');render()},
+      view:function(){return {c:c,z:z}},lx:lx,ly:ly,xl:xl,yl:yl,url:url
+    };
+  })();
+  on($('zin'),'click',function(){Map.zoom(1)});on($('zout'),'click',function(){Map.zoom(-1)});on($('ctr'),'click',function(){Map.center()});
+
+  // ---------- GPS ----------
+  var last=null,dirs=['N','NO','O','SO','S','SW','W','NW'];
+  function dist(a,b){var R=6371000,p1=rad(a.lat),p2=rad(b.lat),dp=p2-p1,dl=rad(b.lon-a.lon);
+    var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(h))}
+  function gpsState(t,cls){var g=all('.gps');for(var i=0;i<g.length;i++)g[i].className='gps '+(cls||'');setAll('.gpst',t)}
+  function gotPos(p){
+    var co=p.coords,now={lat:co.latitude,lon:co.longitude,acc:co.accuracy,t:p.timestamp||Date.now()};
+    var kmh=null;
+    if(co.speed!=null&&co.speed>=0)kmh=co.speed*3.6;
+    else if(last&&now.t>last.t)kmh=dist(last,now)/((now.t-last.t)/1000)*3.6;
+    now.kmh=kmh==null?0:kmh;
+    now.head=(co.heading!=null&&co.heading>=0&&!isNaN(co.heading))?co.heading:(pos&&pos.head!=null?pos.head:null);
+    if(last&&tour.on&&co.accuracy<=50){var d=dist(last,now),dt=(now.t-last.t)/1000;if(d>=4&&dt>0&&d/dt<70)tour.m+=d}
+    if(!last||co.accuracy<=50||dist(last,now)>co.accuracy)last=now;
+    pos=now;save('pos',{lat:now.lat,lon:now.lon});
+    setAll('.kmh',kmh==null?'–':Math.round(kmh)+'');
+    gpsState(co.accuracy>100?'GPS ungenau (±'+Math.round(co.accuracy)+' m)':'GPS ±'+Math.round(co.accuracy)+' m',co.accuracy>100?'bad':'fix');
+    setAll('.kdir',now.head!=null&&now.kmh>3?dirs[Math.round(now.head/45)%8]:'–');
+    setAll('.kalt',co.altitude!=null?Math.round(co.altitude)+' m':'–');
+    $('hint').style.display='none';
+    Map.gps();tourShow();
+  }
+  function gpsErr(e){
+    if(e.code===1){gpsState('Ortung nicht erlaubt','bad');var h=$('hint');h.style.display='block';
+      h.innerHTML='PEANUT darf deinen Standort nicht sehen.<br>iPad-Einstellungen → Datenschutz → Ortungsdienste → Safari-Websites → „Beim Verwenden der App“.'}
+    else if(!pos)gpsState('Suche GPS …','');
+  }
+  if(navigator.geolocation)navigator.geolocation.watchPosition(gotPos,gpsErr,{enableHighAccuracy:true,maximumAge:1000,timeout:30000});
+  else gpsState('Kein GPS','bad');
+
+  // ---------- Tour (Strecke aus GPS, Zeit laeuft solange gestartet) ----------
+  var tour=load('tour',{on:false,m:0,ms:0,since:0});
+  function tourMs(){return tour.ms+(tour.on?Date.now()-tour.since:0)}
+  function tourShow(){
+    var km=tour.m/1000;setAll('.tkm',(km<100?num(km,1):Math.round(km))+' km');
+    var m=Math.floor(tourMs()/60000);setAll('.ttime',Math.floor(m/60)+':'+two(m%60));
+    var b=all('.tourbtn');for(var i=0;i<b.length;i++){b[i].textContent=tour.on?'Pause':(tour.m>0||tour.ms>0?'Weiter':'Start');b[i].className='tbtn tourbtn'+(tour.on?' stop':'')}
+    save('tour',tour);
+  }
+  onAll('.tourbtn',function(){
+    if(tour.on){tour.ms+=Date.now()-tour.since;tour.on=false;say('Tour pausiert · lange drücken setzt zurück')}
+    else{tour.on=true;tour.since=Date.now();last=pos;say('Tour läuft')}
+    tourShow();
+  });
+  // Lange druecken = Tour auf null
+  (function(){var b=all('.tourbtn'),tm;for(var i=0;i<b.length;i++){
+    on(b[i],'touchstart',function(){tm=setTimeout(function(){if(confirm('Tour auf 0 zurücksetzen?')){tour={on:false,m:0,ms:0,since:0};tourShow()}},900)});
+    on(b[i],'touchend',function(){clearTimeout(tm)});on(b[i],'touchmove',function(){clearTimeout(tm)})}})();
+
+  // ---------- Radio ----------
+  var ST=[
+    ['DLF','Deutschlandfunk','Info','https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3'],
+    ['nova','Deutschlandfunk Nova','Jung','https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3'],
+    ['1LIVE','1LIVE','NRW','https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3'],
+    ['WDR2','WDR 2','NRW','https://wdr-wdr2-rheinland.icecastssl.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3'],
+    ['SWR3','SWR3','Südwest','https://liveradio.swr.de/sw282p3/swr3/play.mp3'],
+    ['NDR2','NDR 2','Nord','https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3'],
+    ['BR3','Bayern 3','Bayern','https://dispatcher.rndfnk.com/br/br3/live/mp3/mid'],
+    ['hr3','hr3','Hessen','https://dispatcher.rndfnk.com/hr/hr3/live/mp3/high'],
+    ['eins','radioeins','Berlin','https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid'],
+    ['ANT','ANTENNE BAYERN','Bayern','https://stream.antenne.de/antenne/stream/mp3']
+  ];
+  var au=new Audio(),cur=load('station',0),playing=false;au.preload='none';
+  var grid=$('grid'),gh='';
+  for(var s=0;s<ST.length;s++)gh+='<button class="st" data-i="'+s+'" style="left:'+((s%5)*174.5)+'px;top:'+(Math.floor(s/5)*274)+'px"><span class="sl">'+ST[s][0]+'</span><span class="sn">'+ST[s][1]+'</span><span class="sr">'+ST[s][2]+'</span></button>';
+  grid.innerHTML=gh;
+  function rstate(t,cls){var e=all('.rstat');for(var i=0;i<e.length;i++){e[i].textContent=t;e[i].className='rstat '+(cls||'')}}
+  function rshow(){
+    setAll('.rlogo',ST[cur][0]);setAll('.rname',ST[cur][1]);
+    var ic=all('.rico');for(var i=0;i<ic.length;i++)ic[i].innerHTML=playing?'<rect x="10" y="8" width="7" height="24" rx="2"/><rect x="23" y="8" width="7" height="24" rx="2"/>':'<path d="M12 7v26l22-13z"/>';
+    var b=grid.querySelectorAll('.st');for(var i=0;i<b.length;i++)b[i].className='st'+(i===cur?' on':'');
+  }
+  function play(i){cur=i;save('station',cur);playing=true;au.src=ST[cur][3];rstate('Verbinde …');var p=au.play();if(p&&p.catch)p.catch(function(){});rshow()}
+  function stop(){playing=false;au.pause();au.removeAttribute('src');try{au.load()}catch(e){}rstate('Gestoppt');rshow()}
+  on(au,'playing',function(){if(playing)rstate('Läuft','live')});
+  on(au,'waiting',function(){if(playing)rstate('Lädt …')});
+  on(au,'error',function(){if(playing){playing=false;rstate('Kein Empfang – ist das iPad im Internet?','err');rshow()}});
+  onAll('.rplay',function(){playing?stop():play(cur)});
+  onAll('.rprev',function(){play((cur+ST.length-1)%ST.length)});
+  onAll('.rnext',function(){play((cur+1)%ST.length)});
+  on(grid,'click',function(e){var b=e.target.closest('.st');if(!b)return;var i=+b.getAttribute('data-i');if(i===cur&&playing)stop();else play(i)});
+
+  // ---------- Bordbuch (bleibt auf dem iPad gespeichert) ----------
+  var log=load('log',[]),dtype='';
+  var hints={Tanken:'z. B. 46 l · 81 € · Aral Hauptstraße',Service:'z. B. Ölwechsel 20W-50, neuer Ölfilter',Notiz:'z. B. Schiebetür quietscht, mal fetten'};
+  function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function book(){
+    var h='';
+    for(var i=0;i<log.length;i++){var d=new Date(log[i].d);h+='<div class="entry" data-i="'+i+'"><span class="tag">'+log[i].t.toUpperCase()+'</span><span class="txt">'+esc(log[i].x)+'</span><span class="dt">'+d.getDate()+'. '+mon[d.getMonth()]+' '+String(d.getFullYear()).slice(2)+'</span></div>'}
+    $('blist').innerHTML=h||'<div class="empty">Noch keine Einträge. Tippe oben auf + Tanken, + Service oder + Notiz.</div>';
+  }
+  function dlg(onoff){$('dlg').className='dlg'+(onoff?' on':'');if(!onoff){$('dinput').blur();setTimeout(fit,400)}}
+  onAll('.addb',function(){dtype=this.getAttribute('data-t');$('dtitle').textContent=dtype;$('dsub').textContent='Wird mit dem heutigen Datum gespeichert.';
+    $('dinput').value='';$('dinput').placeholder=hints[dtype];dlg(true);$('dinput').focus()});
+  function saveEntry(){var x=$('dinput').value.replace(/^\s+|\s+$/g,'');if(!x){$('dinput').focus();return}
+    log.unshift({t:dtype,x:x,d:Date.now()});save('log',log);book();dlg(false);say('Gespeichert')}
+  on($('dyes'),'click',saveEntry);
+  on($('dinput'),'keydown',function(e){if(e.keyCode===13)saveEntry()});
+  on($('dno'),'click',function(){dlg(false)});
+  on($('blist'),'click',function(e){var r=e.target.closest('.entry');if(!r)return;var i=+r.getAttribute('data-i');
+    if(confirm('Diesen Eintrag löschen?\n\n'+log[i].t+': '+log[i].x)){log.splice(i,1);save('log',log);book()}});
+
+  // ---------- Kartenspeicher ----------
+  function countTiles(){if(!window.caches){$('tcount').textContent='';return}
+    caches.open('peanut-tiles').then(function(c){return c.keys()}).then(function(k){$('tcount').textContent=k.length+' Kartenteile gespeichert'})}
+  on($('tclear'),'click',function(){if(window.caches&&confirm('Alle gespeicherten Kartenteile löschen?'))caches.delete('peanut-tiles').then(countTiles)});
+  on($('reload'),'click',function(){location.reload()});
+
+  // ---------- Start ----------
+  showMode();autoMode();rshow();book();tourShow();tick();setInterval(tick,5000);
+  Map.attach('h-map');setTimeout(Map.render,300);
+
+  // Offline: Seite im iPad speichern (sw.js)
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){r.update()});
+    var had=!!navigator.serviceWorker.controller,done=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!done&&!playing){done=true;location.reload()}})}
 })();
 </script>
 </body>
