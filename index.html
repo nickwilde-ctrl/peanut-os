@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PEANUT">
+<title>PEANUT OS</title>
+<style>
+@font-face{font-family:Barlow;font-style:normal;font-weight:400;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:500;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:600;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:700;src:url(fonts/barlow-700.woff2) format("woff2")}
+/* PEANUT OS fuer iPad mini 2 (1024 x 768 Punkte, quer), Safari unter iOS 12.
+   Bewusst nur alte CSS/JS-Funktionen: kein light-dark, kein color-mix, kein inset,
+   kein gap bei flex, kein ResizeObserver, kein ?. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+
+#scr{position:absolute;left:0;top:0;width:1024px;height:768px;-webkit-transform-origin:0 0;transform-origin:0 0;
+  --bg:#080b10;--menu:#1c212a;--card:#22262e;--amb:#ecb46c;--ink:#ffffff;--mut:#a9afb9;--nav:#77a6ff;--tel:#81db9b;
+  --line:rgba(169,175,185,.3);--ground:#151920;--block:#1d222b;--road:#2f3541;--water:#14202e;--park:#17241d;
+  background:var(--bg);color:var(--ink)}
+#scr.day{--bg:#e4e7eb;--menu:#d2d6dc;--card:#ffffff;--amb:#a96b1c;--ink:#0b0e13;--mut:#5a606b;--nav:#2f6ee0;--tel:#23964a;
+  --line:rgba(90,96,107,.3);--ground:#eef0f2;--block:#e1e4e8;--road:#ffffff;--water:#cfe0f2;--park:#d7e9d6}
+
+/* Raster: Menue links, Karte oben, Musik unten */
+.menu{position:absolute;left:10px;top:10px;width:132px;height:748px;background:var(--menu);border-radius:20px;padding:8px;
+  display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column}
+.nb{-webkit-box-flex:1;flex:1;margin-bottom:4px;border:0;border-radius:14px;background:transparent;color:var(--mut);
+  font:600 15px Barlow,"Helvetica Neue",sans-serif;display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;
+  -webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;padding:0;cursor:pointer}
+.nb:last-child{margin-bottom:0}
+.nb svg{width:32px;height:32px;margin-bottom:6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nb.on{background:var(--card);color:var(--amb)}
+
+.card{position:absolute;background:var(--card);border-radius:20px;overflow:hidden}
+.navc{left:152px;top:10px;width:862px;height:478px}
+.musc{left:152px;top:498px;width:862px;height:260px}
+
+.map{position:absolute;left:0;top:0;width:100%;height:100%}
+.turn{position:absolute;left:18px;top:18px;width:350px;background:var(--menu);border-radius:16px;padding:16px 20px}
+.turn .row{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
+.turn svg{width:70px;height:70px;margin-right:16px;flex:none;fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.dist{font-size:50px;font-weight:700;line-height:1}
+.street{font-size:22px;font-weight:500;line-height:1.15;margin-top:4px}
+.then{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:18px;color:var(--mut)}
+.clock{position:absolute;right:18px;top:18px;background:var(--menu);border-radius:14px;padding:10px 18px;text-align:right;cursor:pointer}
+.clock b{display:block;font-size:40px;font-weight:600;line-height:1}
+.clock span{font-size:17px;color:var(--mut)}
+.eta{position:absolute;left:18px;bottom:18px;background:var(--menu);border-radius:14px;overflow:hidden;display:-webkit-box;display:flex}
+.eta div{padding:10px 22px}
+.eta div+div{border-left:1px solid var(--line)}
+.eta b{display:block;font-size:32px;font-weight:600;line-height:1.05;white-space:nowrap}
+.eta span{font-size:16px;color:var(--mut)}
+.eta .arr b{color:var(--tel)}
+
+.musc .inner{position:absolute;left:24px;top:24px;right:24px;bottom:24px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
+.cover{width:212px;height:212px;border-radius:14px;flex:none;margin-right:26px}
+.info{-webkit-box-flex:1;flex:1;min-width:0;margin-right:26px}
+.src{font-size:16px;color:var(--mut)}
+.src i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tel);margin-right:8px;vertical-align:1px}
+.ttl{font-size:36px;font-weight:600;line-height:1.08;margin:8px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art{font-size:21px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;border-radius:4px;background:var(--line);position:relative;margin-top:28px}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:41%;border-radius:4px;background:var(--amb)}
+.bar i:after{content:"";position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--amb)}
+.tim{display:-webkit-box;display:flex;-webkit-box-pack:justify;justify-content:space-between;font-size:16px;color:var(--mut);margin-top:8px}
+.ctls{flex:none;width:270px;display:-webkit-box;display:flex}
+.ctl{height:84px;-webkit-box-flex:1;flex:1;border:0;border-radius:16px;background:var(--menu);margin-left:10px;padding:0;cursor:pointer}
+.ctl:first-child{margin-left:0}
+.ctl.play{-webkit-box-flex:1.3;flex:1.3;background:var(--amb)}
+.ctl svg{width:38px;height:38px;fill:var(--ink);display:block;margin:auto}
+.ctl.play svg{fill:#080b10;width:44px;height:44px}
+.ctl:active,.nb:active,.clock:active{-webkit-transform:scale(.96);transform:scale(.96)}
+
+.toast{position:absolute;left:0;right:0;bottom:290px;text-align:center;pointer-events:none;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s}
+.toast span{display:inline-block;background:var(--amb);color:#080b10;font-size:21px;font-weight:600;padding:12px 24px;border-radius:14px}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="scr">
+  <nav class="menu" id="menu"></nav>
+
+  <section class="card navc">
+    <svg class="map" id="map" viewBox="0 0 862 478" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="turn">
+      <div class="row">
+        <svg viewBox="0 0 76 76"><path d="M22 70V38a12 12 0 0 1 12-12h26"/><path d="M48 12l14 14-14 14"/></svg>
+        <div><div class="dist">400 m</div><div class="street">Rechts auf Lindenallee</div></div>
+      </div>
+      <div class="then">Danach 2,1 km geradeaus</div>
+    </div>
+    <div class="clock" id="clock"><b id="time">--:--</b><span id="date"></span></div>
+    <div class="eta">
+      <div class="arr"><b>19:27</b><span>Ankunft</span></div>
+      <div><b>38 min</b><span>Fahrzeit</span></div>
+      <div><b>42 km</b><span>Strecke</span></div>
+    </div>
+  </section>
+
+  <section class="card musc">
+    <div class="inner">
+      <svg class="cover" viewBox="0 0 200 200">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f3a"/><stop offset="1" stop-color="#5a4128"/></linearGradient></defs>
+        <rect width="200" height="200" fill="url(#sky)"/>
+        <circle cx="132" cy="104" r="38" fill="#ecb46c"/>
+        <path d="M0 140 Q50 104 100 128 T200 118 V200 H0Z" fill="#1c212a"/>
+        <path d="M0 162 Q70 140 130 158 T200 152 V200 H0Z" fill="#0d1015"/>
+        <rect x="20" y="166" width="160" height="2" fill="#ecb46c" opacity=".55"/>
+      </svg>
+      <div class="info">
+        <div class="src"><i></i>iPhone · Apple Music</div>
+        <div class="ttl">Küstenstraße</div>
+        <div class="art">Die Wanderer · Sommerfahrt</div>
+        <div class="bar"><i></i></div>
+        <div class="tim"><span>1:38</span><span>-2:21</span></div>
+      </div>
+      <div class="ctls">
+        <button class="ctl" aria-label="Vorheriger Titel"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button>
+        <button class="ctl play" id="play" aria-label="Pause"><svg viewBox="0 0 40 40" id="playico"></svg></button>
+        <button class="ctl" aria-label="Nächster Titel"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"><span>Diese Ansicht kommt nach deiner Freigabe</span></div>
+</div>
+
+<script>
+(function(){
+  var scr=document.getElementById('scr');
+
+  // Auf jede Bildschirmgroesse einpassen (iPad quer = 1024 x 768, dann Faktor 1)
+  function fit(){
+    var k=Math.min(window.innerWidth/1024,window.innerHeight/768);
+    var x=(window.innerWidth-1024*k)/2,y=(window.innerHeight-768*k)/2;
+    var t='translate('+x+'px,'+y+'px) scale('+k+')';
+    scr.style.webkitTransform=t;scr.style.transform=t;
+  }
+  window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300)});fit();
+
+  // Menue
+  var icons={
+    home:'<path d="M4 14 15 5l11 9"/><path d="M7 12v13h16V12"/><path d="M12 25v-7h6v7"/>',
+    nav:'<path d="M15 3 25 26l-10-5-10 5z"/>',
+    music:'<path d="M11 23V7l14-3v16"/><circle cx="8" cy="23" r="3.5"/><circle cx="22" cy="20" r="3.5"/>',
+    tel:'<path d="M7 4h5l2 6-3 2a15 15 0 0 0 7 7l2-3 6 2v5a2 2 0 0 1-2 2C14 25 5 16 5 6a2 2 0 0 1 2-2z"/>',
+    bus:'<rect x="4" y="5" width="22" height="17" rx="4"/><path d="M4 14h22M10 5v9M20 5v9"/><circle cx="9" cy="25" r="2"/><circle cx="21" cy="25" r="2"/>',
+    cam:'<rect x="3" y="9" width="24" height="16" rx="3"/><path d="M10 9l2-4h6l2 4"/><circle cx="15" cy="17" r="4.5"/>',
+    set:'<circle cx="15" cy="15" r="4"/><path d="M15 3v4M15 23v4M3 15h4M23 15h4M6.5 6.5l2.8 2.8M20.7 20.7l2.8 2.8M6.5 23.5l2.8-2.8M20.7 9.3l2.8-2.8"/>'
+  };
+  var items=[['home','Home'],['nav','Navigation'],['music','Musik'],['tel','Telefon'],['bus','Bus'],['cam','Kamera'],['set','Einstellungen']];
+  var menu=document.getElementById('menu'),html='';
+  for(var i=0;i<items.length;i++){html+='<button class="nb'+(i?'':' on')+'" data-k="'+items[i][0]+'"><svg viewBox="0 0 30 30">'+icons[items[i][0]]+'</svg>'+items[i][1]+'</button>';}
+  menu.innerHTML=html;
+  var toast=document.getElementById('toast'),tt;
+  menu.addEventListener('click',function(e){
+    var b=e.target.closest('.nb');if(!b)return;
+    var all=menu.querySelectorAll('.nb');for(var j=0;j<all.length;j++)all[j].className='nb';
+    b.className='nb on';clearTimeout(tt);
+    if(b.getAttribute('data-k')!=='home'){toast.className='toast on';tt=setTimeout(function(){toast.className='toast'},1800)}else toast.className='toast';
+  });
+
+  // Play/Pause
+  var playing=true,pi=document.getElementById('playico'),pb=document.getElementById('play');
+  function setPlay(){pi.innerHTML=playing?'<rect x="10" y="8" width="7" height="24" rx="2"/><rect x="23" y="8" width="7" height="24" rx="2"/>':'<path d="M12 7v26l22-13z"/>';pb.setAttribute('aria-label',playing?'Pause':'Wiedergabe')}
+  setPlay();pb.addEventListener('click',function(){playing=!playing;setPlay()});
+
+  // Echte Uhrzeit vom iPad; Tippen auf die Uhr wechselt Tag/Nacht
+  var tage=['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'],mon=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
+  function two(n){return n<10?'0'+n:''+n}
+  function tick(){var d=new Date();document.getElementById('time').textContent=two(d.getHours())+':'+two(d.getMinutes());
+    document.getElementById('date').textContent=tage[d.getDay()]+', '+d.getDate()+'. '+mon[d.getMonth()]}
+  tick();setInterval(tick,5000);
+  document.getElementById('clock').addEventListener('click',function(){scr.className=scr.className==='day'?'':'day'});
+
+  // Beispielkarte
+  var s=7;function rnd(){s=s*16807%2147483647;return s/2147483647}
+  var m='<rect width="862" height="478" style="fill:var(--ground)"/><path d="M560 500 C620 410 760 430 900 380 V500Z" style="fill:var(--water)"/>';
+  for(var x=-20;x<900;x+=86){for(var y=-20;y<500;y+=74){
+    var w=54+rnd()*20,h=44+rnd()*18,f=rnd()<.08?'var(--park)':'var(--block)';
+    m+='<rect x="'+(x+rnd()*8).toFixed(1)+'" y="'+(y+rnd()*8).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="6" style="fill:'+f+'"/>';
+  }}
+  var roads=['M-20 150 L900 110','M-20 340 C260 320 440 370 900 310','M210 -20 L250 500','M520 -20 C510 180 545 300 535 500','M740 -20 L775 500','M-20 238 L900 242'];
+  for(var r=0;r<roads.length;r++)m+='<path d="'+roads[r]+'" fill="none" style="stroke:var(--road)" stroke-width="16" stroke-linecap="round"/>';
+  var route='M440 500 C442 440 448 390 460 356 C472 328 510 326 532 324 L535 228 C538 172 566 138 650 124 L900 96';
+  m+='<path d="'+route+'" fill="none" style="stroke:var(--bg)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'+
+     '<path d="'+route+'" fill="none" style="stroke:var(--nav)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'+
+     '<circle cx="446" cy="410" r="30" style="fill:var(--nav)" opacity=".22"/><circle cx="446" cy="410" r="20" fill="#fff"/>'+
+     '<path d="M446 394 L458 420 L446 414 L434 420Z" style="fill:var(--nav)"/>';
+  document.getElementById('map').innerHTML=m;
+// Offline: Seite im iPad speichern (sw.js)
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+})();
+</script>
+</body>
+</html>
