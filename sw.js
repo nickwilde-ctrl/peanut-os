@@ -1,5 +1,5 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v3';
+var VERSION='peanut-v4';
 var FILES=['./','index.html','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2'];
 
 self.addEventListener('install',function(e){
@@ -20,7 +20,7 @@ function fresh(req){
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   // Nach 3 Sekunden ohne Antwort (z. B. WLAN ohne Internet) den Speicher nehmen.
-  var net=new Promise(function(ok,fail){setTimeout(fail,3000);fetch(fresh(e.request)).then(ok,fail)});
+  var net=new Promise(function(ok,fail){setTimeout(fail,8000);fetch(fresh(e.request)).then(ok,fail)});
   e.respondWith(net.then(function(r){
     if(r&&r.ok){var copy=r.clone();caches.open(VERSION).then(function(c){c.put(e.request,copy)})}
     return r;

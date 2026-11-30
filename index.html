@@ -27,7 +27,7 @@ body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text
   --line:rgba(90,96,107,.3);--ground:#eef0f2;--block:#e1e4e8;--road:#ffffff;--water:#cfe0f2;--park:#d7e9d6}
 
 /* Raster: Menue links, Karte oben, Musik unten */
-.menu{position:absolute;left:10px;top:10px;width:132px;height:748px;background:var(--menu);border-radius:20px;padding:8px;
+.menu{position:absolute;z-index:5;left:10px;top:10px;width:132px;height:748px;background:var(--menu);border-radius:20px;padding:8px;
   display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column}
 .nb{-webkit-box-flex:1;flex:1;margin-bottom:4px;border:0;border-radius:14px;background:transparent;color:var(--mut);
   font:600 15px Barlow,"Helvetica Neue",sans-serif;display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;
@@ -76,6 +76,8 @@ body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text
 .ctl.play svg{fill:#080b10;width:44px;height:44px}
 .ctl:active,.nb:active,.clock:active{-webkit-transform:scale(.96);transform:scale(.96)}
 
+.ver{position:absolute;left:10px;top:758px;width:148px;text-align:center;font-size:10px;line-height:10px;color:var(--mut)}
+#err{display:none;position:fixed;left:0;right:0;top:0;z-index:99;background:#c0392b;color:#fff;font:16px/1.4 "Helvetica Neue",sans-serif;padding:10px 16px;white-space:pre-wrap}
 .toast{position:absolute;left:0;right:0;bottom:290px;text-align:center;pointer-events:none;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s}
 .toast span{display:inline-block;background:var(--amb);color:#080b10;font-size:21px;font-weight:600;padding:12px 24px;border-radius:14px}
 .toast.on{opacity:1}
@@ -128,6 +130,7 @@ body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text
 <body>
 <div id="scr">
   <nav class="menu" id="menu"></nav>
+  <div class="ver">Version 4</div>
 
   <div class="view" id="v-home">
 
@@ -241,6 +244,11 @@ body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text
   <div class="toast" id="toast"><span>Diese Ansicht kommt nach deiner Freigabe</span></div>
 </div>
 
+<div id="err"></div>
+<script>
+// Fehler direkt auf dem Bildschirm zeigen (zur Fehlersuche auf dem iPad)
+window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.display='block';b.textContent+='Fehler: '+m+' (Zeile '+l+')\n'};
+</script>
 <script>
 (function(){
   var scr=document.getElementById('scr');
