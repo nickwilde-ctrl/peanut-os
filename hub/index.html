@@ -24,6 +24,7 @@
   <nav class="tabs" aria-label="Hauptnavigation"><div class="in" id="tabs"></div></nav>
   <noscript><p style="padding:16px">T3 Hub braucht JavaScript.</p></noscript>
   <script>/* Ergaenzungen fuer Safari unter iOS 12 (von PEANUT, nicht Teil von T3 Hub) */
+document.documentElement.setAttribute('data-theme','dark'); // PEANUT ist immer dunkel wie das Cockpit
 window.onerror=function(m,f,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;background:#c0392b;color:#fff;font:15px sans-serif;padding:8px 12px';d.textContent='T3 Hub Fehler: '+m+' (Zeile '+l+')';(document.body||document.documentElement).appendChild(d)};
 if(!window.structuredClone)window.structuredClone=function(o){return o===undefined?o:JSON.parse(JSON.stringify(o))};
 if(window.Blob&&!Blob.prototype.text)Blob.prototype.text=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.readAsText(b)})};

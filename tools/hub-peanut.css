@@ -1,2 +1,6 @@
-/* Anpassungen, wenn T3 Hub in PEANUT auf dem iPad laeuft (von PEANUT, nicht Teil von T3 Hub) */
-html{background:#1c1d1b}
+/* Anpassungen, wenn T3 Hub in PEANUT auf dem iPad quer laeuft (von PEANUT, nicht Teil von T3 Hub).
+   Die Reiter von T3 Hub sitzen in PEANUTs Seitenleiste, deshalb ist die untere Leiste hier ausgeblendet. */
+html,body{background:#1c1d1b}
+nav.tabs{display:none!important}
+.app{max-width:720px;padding-bottom:28px}
+.hero{height:330px!important;aspect-ratio:auto!important}

@@ -1,8 +1,8 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v9';
+var VERSION='peanut-v10';
 importScripts('hub/files.js'); // T3 Hub: Liste der Dateien (HUB_FILES), erzeugt von tools/build-hub.sh
 var TILES='peanut-tiles'; // Kartenteile: bleiben ueber Updates hinweg erhalten
-var FILES=['./','index.html','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','apple-touch-icon.png','apple-touch-icon-152.png','apple-touch-icon-167.png'];
+var FILES=['./','index.html','apple-touch-icon.png','apple-touch-icon-152.png','apple-touch-icon-167.png'];
 
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){return c.addAll(FILES.concat(HUB_FILES))}).then(function(){return self.skipWaiting()}));

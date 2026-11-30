@@ -1,5 +1,5 @@
 (() => {
-  // ../../t3-hub/js/db.js
+  // ../t3-hub/js/db.js
   var DB_NAME = "t3hub";
   var DB_VERSION = 5;
   var STORES = ["vehicles", "fuels", "services", "log", "tours", "files", "guides", "wiring", "diagnoses"];
@@ -104,7 +104,7 @@
   }
   var newId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
 
-  // ../../t3-hub/js/logic/services.js
+  // ../t3-hub/js/logic/services.js
   var SOON_KM = 500;
   var SOON_DAYS = 30;
   var DEFAULT_SERVICES = [
@@ -360,7 +360,7 @@
     return p.join(" oder ");
   }
 
-  // ../../t3-hub/js/logic/backup.js
+  // ../t3-hub/js/logic/backup.js
   var BACKUP_FORMAT = "t3hub-backup";
   var BACKUP_VERSION = 1;
   var STORE_NAMES = ["vehicles", "fuels", "services", "log", "tours", "files", "guides", "wiring", "diagnoses"];
@@ -394,7 +394,7 @@
   }
   var backupFileName = (vehicleName, now = /* @__PURE__ */ new Date()) => "T3-Hub-Backup_".concat((vehicleName || "T3").replace(/[^\p{L}\p{N}-]+/gu, "-"), "_").concat(now.toISOString().slice(0, 10), ".json");
 
-  // ../../t3-hub/js/logic/roadtrip.js
+  // ../t3-hub/js/logic/roadtrip.js
   function parseCsv(text, sep = ";") {
     const rows = [];
     let row2 = [], field = "", quoted = false;
@@ -509,7 +509,7 @@
   }
   var fuelKey = (f) => "".concat(f.date, "|").concat(f.km, "|").concat(Math.round(f.liters * 100));
 
-  // ../../t3-hub/js/logic/demo.js
+  // ../t3-hub/js/logic/demo.js
   var iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   var daysAgo = (today, n) => {
     const d = /* @__PURE__ */ new Date(today + "T12:00:00");
@@ -602,7 +602,7 @@
     };
   }
 
-  // ../../t3-hub/js/format.js
+  // ../t3-hub/js/format.js
   var de = (n, digits = 0) => n == null || Number.isNaN(n) ? "–" : n.toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   var eur = (n) => de(n, 0) + " €";
   var eurExact = (n) => n == null || Number.isNaN(n) ? "–" : de(n, Math.round(n * 100) % 100 === 0 ? 0 : 2) + " €";
@@ -615,7 +615,7 @@
   };
   var plural = (n, one, many) => "".concat(Number(n).toLocaleString("de-DE"), " ").concat(Number(n) === 1 ? one : many);
 
-  // ../../t3-hub/js/data/engines.js
+  // ../t3-hub/js/data/engines.js
   var ENGINE_FAMILIES = [
     { id: "wbx21", label: "Wasserboxer 2,1 l", fuel: "Benzin", codes: ["MV", "SS", "SR", "DJ"], hint: "ab 1985" },
     { id: "wbx19", label: "Wasserboxer 1,9 l", fuel: "Benzin", codes: ["DF", "DG", "DH", "GW", "EY", "SP"], hint: "ab 1982" },
@@ -644,7 +644,7 @@
     return engineText(fam, v.engineCode || "") || String(v.engine || "").trim();
   }
 
-  // ../../t3-hub/js/logic/vehicle.js
+  // ../t3-hub/js/logic/vehicle.js
   var MODEL = "VW T3";
   var YEAR_MIN = 1979;
   var YEAR_MAX = 1992;
@@ -680,7 +680,7 @@
     return { year };
   }
 
-  // ../../t3-hub/js/store.js
+  // ../t3-hub/js/store.js
   var state = {
     vehicle: null,
     lastBackup: null,
@@ -882,7 +882,7 @@
     return { fuels: fuels.length, duplicates: parsed.fuels.length - fresh.length, tours: tours.length, log: log.length };
   }
 
-  // ../../t3-hub/js/logic/fuel.js
+  // ../t3-hub/js/logic/fuel.js
   function sortFuels(fuels) {
     return [...fuels].sort((a, b) => a.km - b.km || a.date.localeCompare(b.date));
   }
@@ -994,7 +994,7 @@
     return { last, sinceLast: km - last.km, lastFull, sinceFull: lastFull ? km - lastFull.km : null };
   }
 
-  // ../../t3-hub/js/logic/diagnose.js
+  // ../t3-hub/js/logic/diagnose.js
   var NOT_POSSIBLE = "nichtmoeglich";
   var NOT_POSSIBLE_REASONS = [
     { id: "tool", label: "Werkzeug fehlt" },
@@ -1217,7 +1217,7 @@
     return L.join("\n");
   }
 
-  // ../../t3-hub/js/data/diagnosen/mv-no-start.js
+  // ../t3-hub/js/data/diagnosen/mv-no-start.js
   var is = (node, answer) => ({ node, is: answer });
   var ANY_FINGER = { any: [is("Z3a", "dreht"), is("Z6c", "dreht")] };
   var MV_NO_START = {
@@ -2266,7 +2266,7 @@
     }
   };
 
-  // ../../t3-hub/js/views/sheet.js
+  // ../t3-hub/js/views/sheet.js
   var toastTimer;
   var toastCount = 0;
   function toast(msg, kind = "ok") {
@@ -2361,7 +2361,7 @@
     return form;
   }
 
-  // ../../t3-hub/js/views/diagnose.js
+  // ../t3-hub/js/views/diagnose.js
   var KIND = {
     result: ["Ergebnis", "Eingegrenzt – kein Teil ist damit bewiesen defekt."],
     open: ["Diagnose offen", ""],
@@ -2645,7 +2645,7 @@
     if (cb) cb();
   }
 
-  // ../../t3-hub/js/data/specs.js
+  // ../t3-hub/js/data/specs.js
   var WBX_COMMON = [
     ["Ölmenge", "4,5 l mit Filter, 4,0 l ohne", "SWG, JH"],
     ["Öldruck (80 °C Öl, 2000/min)", "mindestens 2,0 bar", "JH"],
@@ -2760,7 +2760,7 @@
     return { code: s ? c : "", title: (s == null ? void 0 : s.title) || "", power: (s == null ? void 0 : s.power) || "", rows: [...(s == null ? void 0 : s.rows) || [], ...common || []] };
   }
 
-  // ../../t3-hub/js/views/vehicle.js
+  // ../t3-hub/js/views/vehicle.js
   var FACT_SUGGESTIONS = [
     "Erstzulassung",
     "FIN",
@@ -2926,7 +2926,7 @@
     return '<section class="sec"><div class="sec-head"><h2>Sollwerte'.concat(sp.code ? ' <span class="faint">'.concat(esc(sp.code), "</span>") : "", '</h2></div>\n    <div class="card">').concat(sp.title ? '<p class="hint" style="padding:12px 14px 0;margin:0">'.concat(esc(sp.title), " · ").concat(esc(sp.power), "</p>") : '<p class="hint" style="padding:12px 14px 0;margin:0">Allgemeine Werte für die Bauart. Mit Kennbuchstaben kommen Leerlauf, Zündzeitpunkt und Kompression dazu.</p>', '\n      <dl class="facts">').concat(sp.rows.map(([k, val, src]) => "<dt>".concat(esc(k), "</dt><dd>").concat(esc(val)).concat(src === "TP" ? ' <span class="faint">(T3-Pedia)</span>' : "", "</dd>")).join(""), '</dl>\n      <p class="hint" style="padding:0 14px 14px;margin:0">Quellen: ').concat(used.map(esc).join(", "), ". Nur Zahlen übernommen.</p></div></section>");
   }
 
-  // ../../t3-hub/js/views/cockpit.js
+  // ../t3-hub/js/views/cockpit.js
   var swept = false;
   function dial(val, avg) {
     const W2 = 200, cx = 100, cy = 100, r = 84, max = 25, a0 = -225, span = 270;
@@ -2986,7 +2986,7 @@
     return "".concat(hero, '\n    <div class="cluster">\n      <div class="dial">').concat(dial(last, avg), '</div>\n      <div class="readouts">\n        <button type="button" class="ro odo-btn" data-action="set-km" aria-label="Tachostand ').concat(de(km), ' km – antippen zum Eintragen"><div class="k">Tachostand <span class="odo-edit" aria-hidden="true">✎</span></div><div class="odo">').concat(digits, '</div></button>\n        <div class="ro"><div class="k">Ø Verbrauch</div><div class="v"><span class="lamp" style="background:').concat(lamp[0], '" title="').concat(esc(lamp[1]), '" role="img" aria-label="').concat(esc(lamp[1]), '"></span>').concat(avg != null ? de(avg, 1) : "–", ' <small>l/100 km</small></div></div>\n        <div class="ro"><div class="k">Wartung</div><div class="v">').concat(maint(due, soon, unknown, level), "</div></div>\n      </div>\n    </div>");
   }
 
-  // ../../t3-hub/js/views/charts.js
+  // ../t3-hub/js/views/charts.js
   var MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
   var toDate = (s) => /* @__PURE__ */ new Date(s + "T00:00:00");
   var monthLabel = (s) => {
@@ -3060,7 +3060,7 @@
     }
   });
 
-  // ../../t3-hub/js/views/home.js
+  // ../t3-hub/js/views/home.js
   var PILL = { ok: "OK", soon: "Bald", over: "Fällig", unknown: "Offen" };
   var CLS = { ok: "ok", soon: "soon", over: "over", unknown: "unk" };
   function statusText(st) {
@@ -3098,7 +3098,7 @@
     return "\n  ".concat(statusCard(services2, km), '\n  <section class="sec"><div class="sec-head"><h2>').concat(h.due.length ? "Als Nächstes fällig" : "Als Nächstes", '</h2><button type="button" class="add" data-tab="wartung">Alle</button></div>\n    ').concat(rows ? '<div class="card list">'.concat(rows, "</div>") : "").concat(extra ? '<div class="links">'.concat(extra, "</div>") : "", '</section>\n  <section class="sec"><div class="sec-head"><h2>Tanken</h2><button type="button" class="add" data-action="add-fuel">+ Tankung</button></div>\n    ').concat(last ? '<div class="card list"><button type="button" class="row row-btn" data-tab="tanken"><div class="t">Letzte Tankung</div><div class="s">'.concat(fmtDate(last.date), " · ").concat(de(last.liters, 1), " l · ").concat(de(last.pricePerLiter, 3), ' €/l</div><div class="r"><span class="num big">').concat(de(last.liters * last.pricePerLiter, 0), " €</span></div></button></div>\n         ").concat(recent.length >= 2 ? '<div class="card pad">'.concat(lineChart("home-cons", recent, { label: "Verbrauch der letzten Volltankungen", step: 2, dec: 0, avg: s.avgConsumption, avgDec: 1 }), '<p class="hint">Verbrauch der letzten ').concat(recent.length, " Volltankungen in l/100 km</p></div>") : "") : '<div class="card soon-card"><h3>Noch keine Tankungen</h3><p>Trag deine erste Tankung ein. Hast du bisher die App Road Trip benutzt? Unter Mehr → Daten übernimmst du deine alten Tankungen.</p></div>', "\n  </section>");
   }
 
-  // ../../t3-hub/js/nav.js
+  // ../t3-hub/js/nav.js
   var LAYERS = [
     ["#sheet-root", (el, closeSheet2) => closeSheet2()],
     ["#guide-root", (el) => {
@@ -3181,7 +3181,7 @@
     });
   }
 
-  // ../../t3-hub/js/logic/nav.js
+  // ../t3-hub/js/logic/nav.js
   var WSUBS = ["intervalle", "alle", "eintraege", "anleitungen"];
   var MSUBS = ["", "elektrik"];
   function normalizeNav(raw, tabs) {
@@ -3201,7 +3201,7 @@
   }
   var navFromHash = (hash, tabs) => normalizeNav({ tab: String(hash || "").replace(/^#/, "") }, tabs);
 
-  // ../../t3-hub/js/photo.js
+  // ../t3-hub/js/photo.js
   async function readPhoto(file, maxSide = 1600, quality = 0.82) {
     const url = URL.createObjectURL(file);
     try {
@@ -3223,7 +3223,7 @@
     }
   }
 
-  // ../../t3-hub/js/logic/costs.js
+  // ../t3-hub/js/logic/costs.js
   var COST_CATEGORIES = ["Kraftstoff", "Wartung", "Reparatur", "Ausbau", "Reise", "Sonstiges"];
   var TRIP_CATEGORIES = ["Camping / Stellplatz", "Fähre", "Maut / Vignette", "Essen", "Einkauf", "Ausflüge / Eintritt", "Parken", "Sonstiges"];
   var LUMP_SUM = "Pauschal";
@@ -3299,7 +3299,7 @@
     return tours.filter((t) => t.endKm && t.to).map((t) => ({ tour: t, ...tourStats(t, fuels, currentKm2) })).sort((a, b) => b.tour.from.localeCompare(a.tour.from));
   }
 
-  // ../../t3-hub/js/logic/checks.js
+  // ../t3-hub/js/logic/checks.js
   var DEFAULT_TANK_LITERS = 60;
   var MAX_KM_BETWEEN = 900;
   var PRICE_DEVIATION = 0.2;
@@ -3347,7 +3347,7 @@
     return out;
   }
 
-  // ../../t3-hub/js/views/tanken.js
+  // ../t3-hub/js/views/tanken.js
   var sub = "auswertung";
   var setSub = (s) => {
     sub = s;
@@ -3493,7 +3493,7 @@
     return c.state === "high" ? '<p class="hint cons-check"><span class="lamp" style="background:var(--warn)"></span>Letzte Tankung '.concat(de(c.last, 1), " l/100 km – deutlich über deinem bisherigen Schnitt von ").concat(de(c.base, 1), " (").concat(d, "). Einmal ist kein Grund zur Sorge (Dachlast, Autobahn, Stau). Bleibt es mehrmals so, lohnt ein Blick auf Reifendruck, Luftfilter und Lambdasonde.</p>") : '<p class="hint cons-check"><span class="lamp" style="background:var(--ok)"></span>Letzte Tankung '.concat(de(c.last, 1), " l/100 km – im üblichen Bereich deines Busses (Schnitt bisher ").concat(de(c.base, 1), ", ").concat(d, "). Die Lampe im Cockpit wird orange, wenn eine Tankung mehr als 15 % darüber liegt.</p>");
   }
 
-  // ../../t3-hub/js/logic/km.js
+  // ../t3-hub/js/logic/km.js
   var BIG_JUMP_KM = 2e4;
   function checkKm(value, current3 = 0) {
     const km = typeof value === "number" ? value : Number(String(value != null ? value : "").replace(/\./g, "").replace(",", ".").trim());
@@ -3520,7 +3520,7 @@
     return warnings.length ? { warnings } : {};
   }
 
-  // ../../t3-hub/js/data/guides.js
+  // ../t3-hub/js/data/guides.js
   var GUIDE_GROUPS = ["Check", "Motor", "Zündung", "Kühlung", "Kraftstoff", "Getriebe", "Bremsen", "Fahrwerk", "Elektrik", "Karosserie"];
   var GUIDES = [
     {
@@ -4054,7 +4054,7 @@
     }
   ];
 
-  // ../../t3-hub/js/logic/guides.js
+  // ../t3-hub/js/logic/guides.js
   var norm = (s) => String(s || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
   function searchGuides(guides, query2 = "", group = "") {
     const words = norm(query2).split(/\s+/).filter(Boolean);
@@ -4134,7 +4134,7 @@
     return !fuel || !((_a = guide.families) == null ? void 0 : _a.length) || guide.families.some((f) => fuelOfFamily(f) === fuel);
   };
 
-  // ../../t3-hub/js/views/parts.js
+  // ../t3-hub/js/views/parts.js
   var FIELDS = [
     ["name", "Teil", "z. B. Faltenbalg Schaltstange hinten", "full"],
     ["maker", "Hersteller", "z. B. JP Group", ""],
@@ -4198,7 +4198,7 @@
     }).join(""), "</ul>");
   }
 
-  // ../../t3-hub/js/logic/attachments.js
+  // ../t3-hub/js/logic/attachments.js
   var MAX_PDF_BYTES = 8 * 1024 * 1024;
   function attachmentSummary(list2 = []) {
     const photos = list2.filter((a) => a.kind !== "receipt").length;
@@ -4209,7 +4209,7 @@
     return parts.join(" · ");
   }
 
-  // ../../t3-hub/js/views/attachments.js
+  // ../t3-hub/js/views/attachments.js
   function attachEditor() {
     return '<div class="field"><label>Fotos und Rechnungen</label>\n    <div class="att-grid" id="att-grid"></div>\n    <div class="part-actions">\n      <label class="add att-add">+ Foto<input type="file" accept="image/*" multiple data-att-kind="photo"></label>\n      <label class="add att-add">+ Rechnung<input type="file" accept="image/*,application/pdf" multiple data-att-kind="receipt"></label>\n    </div>\n    <p class="hint" style="margin:0">Fotos werden verkleinert gespeichert. Rechnungen gehen als Foto oder PDF (bis 8 MB).</p></div>';
   }
@@ -4297,7 +4297,7 @@
     document.body.appendChild(el);
   }
 
-  // ../../t3-hub/js/views/wartung.js
+  // ../t3-hub/js/views/wartung.js
   function originBox(o, s) {
     let werk = "";
     if (o.werk) werk = " Wartungsplan ab Werk: ".concat(esc(o.werk), ".");
@@ -4475,7 +4475,7 @@
     });
   }
 
-  // ../../t3-hub/js/views/guides.js
+  // ../t3-hub/js/views/guides.js
   var current = GUIDES;
   var family = null;
   var engineCode = "";
@@ -4682,7 +4682,7 @@
     };
   }
 
-  // ../../t3-hub/js/views/guideEditor.js
+  // ../t3-hub/js/views/guideEditor.js
   function valueRow(v = {}) {
     return '<div class="part-edit ge-val" data-val data-src="'.concat(esc(v.src || ""), '" data-orig="').concat(esc(v.v || ""), '" data-codes="').concat(esc((v.codes || []).join(",")), '">\n    <div class="part-grid">\n      <label class="pf"><span>Bezeichnung</span><input name="v-k" value="').concat(esc(v.k || ""), '" placeholder="z. B. Ölablassschraube" autocomplete="off"></label>\n      <label class="pf"><span>Wert</span><input name="v-v" value="').concat(esc(v.v || ""), '" placeholder="z. B. 25 Nm" autocomplete="off"></label>\n    </div>\n    <div class="ge-row"><label class="ge-check"><input type="checkbox" name="v-check" ').concat(v.check ? "checked" : "", '> Mit Handbuch geprüft</label>\n      <button type="button" class="danger-link" data-remove>Entfernen</button></div>\n  </div>');
   }
@@ -4791,7 +4791,7 @@
     });
   }
 
-  // ../../t3-hub/js/logic/geo.js
+  // ../t3-hub/js/logic/geo.js
   var TILE = 256;
   var MAX_ZOOM = 15;
   var SINGLE_ZOOM = 12;
@@ -4834,7 +4834,7 @@
   }
   var sortStops = (stops = []) => [...stops].sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || "").localeCompare(b.createdAt || ""));
 
-  // ../../t3-hub/js/views/stops.js
+  // ../t3-hub/js/views/stops.js
   var W = 360;
   var H = 240;
   var newId2 = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -5038,7 +5038,7 @@
     setTimeout(() => map.invalidateSize(), 50);
   }
 
-  // ../../t3-hub/js/views/touren.js
+  // ../t3-hub/js/views/touren.js
   var openTourId = null;
   var setOpenTour = (id) => {
     openTourId = id;
@@ -5219,7 +5219,7 @@
     return '<section class="sec"><div class="sec-head"><h2>Was kostet der T3?</h2></div>\n    <div class="chips">'.concat(chips, '</div>\n    <div class="card"><div class="bars">').concat(rows.map(([k, v], i) => '<div class="bar-row"><span>'.concat(k, '</span><div class="bar"><i style="width:').concat((v / max * 100).toFixed(1), "%;").concat(i === 0 ? "background:var(--amber)" : "", '"></i></div><span class="num" style="font-size:17px">').concat(eur(v), "</span></div>")).join("") || '<p class="hint" style="margin:0">Keine Kosten in diesem Zeitraum.</p>', '</div>\n    <div class="row" style="border-top:1px solid var(--hair)"><div class="t">Summe ').concat(costYear || "gesamt", '</div>\n      <div class="s">').concat(!costYear && km > firstKm ? de(allTotal / (km - firstKm) * 100, 0) + " € pro 100 km seit der ersten Tankung" : "", '</div>\n      <div class="r num big">').concat(eur(total), "</div></div></div></section>");
   }
 
-  // ../../t3-hub/js/logic/stromkarte.js
+  // ../t3-hub/js/logic/stromkarte.js
   function checkMap(map) {
     if (!map || typeof map !== "object" || !Array.isArray(map.nodes) || !Array.isArray(map.wires)) return false;
     const ids = new Set(map.nodes.map((n) => n && n.id));
@@ -5286,7 +5286,7 @@
     };
   }
 
-  // ../../t3-hub/js/logic/wiring.js
+  // ../t3-hub/js/logic/wiring.js
   var WIRING_FORMAT = "t3hub-wiring";
   var WIRING_VERSION = 1;
   var WIRE_COLORS = {
@@ -5322,7 +5322,7 @@
   }
   var wireStops = (w) => [w.from, ...w.via ? String(w.via).split(" → ") : [], w.to].filter(Boolean);
 
-  // ../../t3-hub/js/data/faults.js
+  // ../t3-hub/js/data/faults.js
   var FAULTS = [
     { id: "blinker", icon: "blink", title: "Blinker geht nicht oder blinkt zu schnell", short: "Sicherung, Birne, Blinkrelais", steps: [
       { t: "Blinkt es auf einer Seite doppelt so schnell?", d: "Dann ist fast immer eine Birne auf dieser Seite durch. Vorn, hinten und seitlich nachsehen." },
@@ -5384,7 +5384,7 @@
     ] }
   ];
 
-  // ../../t3-hub/js/views/elektrik.js
+  // ../t3-hub/js/views/elektrik.js
   var COLOR_CSS = { ge: "#e8c21b", ws: "#f4f4f4", ro: "#d23b2a", li: "#8a4fc4", bl: "#2f6fd1", gr: "#8b8b8b", gn: "#2f9a4c", br: "#7a4a22", sw: "#0e0e0e" };
   var ICON = {
     blink: '<path d="M12 3v3M5 6l2 2M19 6l-2 2"/><circle cx="12" cy="14" r="5"/>',
@@ -5528,7 +5528,7 @@
     });
   }
 
-  // ../../t3-hub/js/views/daten.js
+  // ../t3-hub/js/views/daten.js
   var REMIND_DAYS = 30;
   var lastText = (iso2) => {
     const d = daysSince(iso2);
@@ -5625,7 +5625,7 @@
     });
   }
 
-  // ../../t3-hub/js/views/install.js
+  // ../t3-hub/js/views/install.js
   var isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   var isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
   function installCard() {
@@ -5636,7 +5636,7 @@
     return '<section class="sec"><div class="card soon-card install"><span class="label">Empfohlen</span><h3>Als App auf den Home-Bildschirm</h3>\n    '.concat(steps, '\n    <p class="hint" style="margin:0">Wichtig: Auf dem iPhone hat die App vom Home-Bildschirm einen eigenen Datenspeicher, getrennt von Safari. Deshalb dort einmal das Backup laden. Safari löscht Website-Daten außerdem, wenn eine Seite länger nicht geöffnet wurde. Die installierte App ist davon nicht betroffen.</p></div></section>');
   }
 
-  // ../../t3-hub/js/logic/game.js
+  // ../t3-hub/js/logic/game.js
   var CAR = { w: 34, h: 58 };
   var KINDS = {
     loch: { w: 34, h: 22 },
@@ -5751,7 +5751,7 @@
     leer: "Tank leer – der T3 säuft halt."
   })[r] || "Aus.";
 
-  // ../../t3-hub/js/views/game.js
+  // ../t3-hub/js/views/game.js
   var HS_KEY = "t3hub-game-best";
   var best = { get() {
     try {
@@ -6004,7 +6004,7 @@
     return { state: () => g, draw: draw2 };
   }
 
-  // ../../t3-hub/js/views/about.js
+  // ../t3-hub/js/views/about.js
   var ANBIETER = {
     name: "Niklaas Max Wilde",
     strasse: "Hannoversche Straße 1",
@@ -6015,7 +6015,7 @@
     return '<section class="sec"><div class="sec-head"><h2>Über T3 Hub</h2></div>\n    <div class="card about">\n      <details><summary>Deine Daten</summary>\n        <p>Alles, was du einträgst – Tankungen, Serviceheft, Fotos, Touren –, wird <b>nur auf diesem Gerät</b> gespeichert. Es gibt kein Konto und keinen Server, der deine Daten sammelt. Auch wir sehen sie nicht.</p>\n        <p>Die App stellt nur in diesen Fällen eine Verbindung ins Internet her:</p>\n        <ul>\n          <li><b>Laden der App</b> von GitHub Pages (GitHub Inc.). Dabei sieht GitHub wie jede Webseite deine IP-Adresse.</li>\n          <li><b>Karten</b> bei Touren und Stellplätzen: Kartenbilder kommen von OpenStreetMap.</li>\n          <li><b>Ortssuche und Ortsnamen</b> bei Stellplätzen: Die Suche bzw. die Koordinaten gehen an OpenStreetMap (Nominatim).</li>\n        </ul>\n        <p>Den Standort fragt die App nur, wenn du „Hier stehen wir“ antippst. Es gibt keine Werbung, kein Tracking und keine Analyse-Werkzeuge. Schriften liegen in der App selbst.</p>\n        <p>Weil die Daten nur hier liegen: Mach regelmäßig ein Backup (unter „Daten“). Wenn du die App löschst oder den Browser-Speicher leerst, sind sie sonst weg.</p>\n      </details>\n      <details id="impressum"><summary>Impressum</summary>\n        <p><b>Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</b></p>\n        <p>'.concat(ANBIETER.name, "<br>").concat(ANBIETER.strasse, "<br>").concat(ANBIETER.ort, '</p>\n        <p><b>Kontakt:</b> <a href="mailto:').concat(ANBIETER.mail, '">').concat(ANBIETER.mail, '</a></p>\n        <p>T3 Hub ist ein privates, nicht kommerzielles Projekt.</p>\n      </details>\n      <details id="datenschutz"><summary>Datenschutzerklärung</summary>\n        <p><b>Verantwortlich</b> ist ').concat(ANBIETER.name, ", ").concat(ANBIETER.strasse, ", ").concat(ANBIETER.ort, ', <a href="mailto:').concat(ANBIETER.mail, '">').concat(ANBIETER.mail, "</a>.</p>\n        <p><b>Deine Eingaben.</b> Fahrzeugdaten, Tankungen, Serviceheft, Fotos, Rechnungen und Touren speichert die App ausschließlich im Speicher deines Geräts (Browser-Datenbank). Sie werden nicht an uns oder an einen Server übertragen. Wir haben keinen Zugriff darauf und können sie nicht wiederherstellen. Löschen kannst du sie jederzeit selbst, zum Beispiel über die App-Einstellungen deines Geräts oder indem du die App entfernst.</p>\n        <p><b>Laden der App.</b> Die App wird über GitHub Pages ausgeliefert (GitHub Inc., USA). Dabei verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse. Weitere Informationen stehen in der Datenschutzerklärung von GitHub.</p>\n        <p><b>Karten und Ortssuche.</b> Zeigst du bei Touren Karten oder Stellplätze an, werden Kartenbilder von OpenStreetMap geladen (OpenStreetMap Foundation, Großbritannien). Dabei wird deine IP-Adresse übertragen. Bei der Ortssuche und beim Benennen eines Stellplatzes gehen der eingegebene Suchbegriff oder die Koordinaten an den Dienst Nominatim von OpenStreetMap. Öffnest du einen Stellplatz in Apple Karten, gilt dafür die Datenschutzerklärung von Apple. Diese Verbindungen entstehen nur, wenn du die jeweilige Funktion benutzt.</p>\n        <p><b>Standort.</b> Die App fragt deinen Standort nur, wenn du „Hier stehen wir“ antippst. Er wird auf deinem Gerät verarbeitet und nur für die Ortssuche (siehe oben) weitergegeben.</p>\n        <p><b>Was es nicht gibt.</b> Keine Konten, keine Cookies zu Werbe- oder Analysezwecken, kein Tracking und keine Werbung. Die Schriften liegen in der App selbst, es werden keine Schriften von Drittanbietern nachgeladen.</p>\n        <p><b>Deine Rechte.</b> Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung deiner personenbezogenen Daten sowie auf Widerspruch. Da die App deine Eingaben nicht an uns übermittelt, können wir nur Anfragen zu Daten beantworten, die wir selbst haben, etwa deine Nachrichten an die oben genannte E-Mail-Adresse. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Berliner Beauftragten für Datenschutz und Informationsfreiheit.</p>\n      </details>\n      <details><summary>Anleitungen – bitte lesen</summary>\n        <p>Die Anleitungen sind eine Hilfe für erfahrene Schrauber, kein Ersatz für ein Reparaturhandbuch oder eine Werkstatt. Werte sind gekennzeichnet: „geprüft“ (mit einem Reparaturhandbuch abgeglichen), „laut …“ (aus der genannten Quelle) oder „ungeprüft“.</p>\n        <p>Arbeiten an Bremsen, Lenkung und Fahrwerk sind sicherheitsrelevant. Wenn du unsicher bist, lass sie von einer Fachwerkstatt machen. Du arbeitest auf eigene Verantwortung; für Schäden durch fehlerhafte Angaben wird keine Haftung übernommen, soweit das gesetzlich zulässig ist.</p>\n      </details>\n      <details><summary>Quellen und Lizenzen</summary>\n        <ul>\n          <li><b>T3-Pedia</b> (t3-pedia.de): Fakten und Werte, Texte unter CC BY-SA 3.0. Die Anleitungen in T3 Hub sind eigene Texte.</li>\n          <li><b>Reparaturhandbücher</b> „So wird’s gemacht“ (Etzold, Delius Klasing) und „Jetzt helfe ich mir selbst“ (Korp, Motorbuch Verlag): zum Prüfen von Werten. Es wurden nur Zahlen übernommen, keine Texte oder Abbildungen.</li>\n          <li><b>Foren</b> (TheSamba, Club 80-90, GoWesty, Van Café): Erfahrungswerte, jeweils gekennzeichnet.</li>\n          <li><b>Kartendaten</b> © OpenStreetMap-Mitwirkende, ODbL.</li>\n          <li><b>Leaflet</b> (Karte zum Zoomen), BSD-2-Lizenz.</li>\n          <li><b>Schrift Barlow</b> von Jeremy Tribby, SIL Open Font License 1.1.</li>\n        </ul>\n        <p>T3 Hub ist ein privates Projekt und hat nichts mit der Volkswagen AG zu tun. „VW“ und „Volkswagen“ sind Marken der Volkswagen AG.</p>\n      </details>\n    </div></section>");
   }
 
-  // ../../t3-hub/js/logic/feedback.js
+  // ../t3-hub/js/logic/feedback.js
   var FEEDBACK_KINDS = ["Fehler", "Idee", "Unklar", "Lob"];
   function deviceText(ua = "", standalone = false) {
     let dev = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "Gerät";
@@ -6029,7 +6029,7 @@
     return ["T3 Hub – ".concat(kind), where ? "Wo: ".concat(where) : "", "", text.trim(), "", "(Version ".concat(version, " · ").concat(device, ")")].filter((l, i, a) => l !== "" || a[i - 1] !== "" && i > 0).join("\n").trim();
   }
 
-  // ../../t3-hub/js/views/feedback.js
+  // ../t3-hub/js/views/feedback.js
   var AREAS = ["Home", "Serviceheft", "Anleitungen", "Tanken", "Touren", "Mehr", "Einrichtung", "Sonstiges"];
   function feedbackCard() {
     return '<section class="sec"><div class="card soon-card"><span class="label">Testphase</span><h3>Feedback geben</h3>\n    <p>Etwas klappt nicht, ist unklar oder du hast eine Idee? Schreib es kurz auf und schick es per WhatsApp, Mail oder SMS an die Person, die dir T3 Hub empfohlen hat.</p>\n    <button type="button" class="btn" data-action="feedback" style="justify-self:start">Feedback schreiben</button></div></section>';
@@ -6071,7 +6071,7 @@
     });
   }
 
-  // ../../t3-hub/js/views/stromkarte.js
+  // ../t3-hub/js/views/stromkarte.js
   var NS = "http://www.w3.org/2000/svg";
   var COLORS = { ge: "#e8c21b", ws: "#f4f4f4", ro: "#d23b2a", li: "#8a4fc4", bl: "#2f6fd1", gr: "#8b8b8b", gn: "#2f9a4c", br: "#8a5a2e", sw: "#111" };
   var KL = { 30: "Dauerplus (Klemme 30)", 15: "Zündungsplus (Klemme 15)", X: "Entlastung (Klemme X)", 31: "Masse (Klemme 31)", 50: "Startsignal (Klemme 50)", 58: "Licht (Klemme 56/58)", sig: "Signal" };
@@ -6365,7 +6365,7 @@
     apply();
   }
 
-  // ../../t3-hub/js/views/km.js
+  // ../t3-hub/js/views/km.js
   function kmSheet(current3, setKmNow2) {
     openSheet({
       title: "Kilometerstand eintragen",
@@ -6383,7 +6383,7 @@
     });
   }
 
-  // ../../t3-hub/js/logic/start.js
+  // ../t3-hub/js/logic/start.js
   var experienceOf = (vehicle) => (vehicle == null ? void 0 : vehicle.experience) === "erfahren" ? "erfahren" : "neu";
   var unknownServices = (services2, km) => services2.filter((s) => serviceStatus(s, km).state === "unknown");
   function startSteps(services2, km) {
@@ -6403,7 +6403,7 @@
     return startSteps(services2, km).some((s) => !s.done);
   }
 
-  // ../../t3-hub/js/views/start.js
+  // ../t3-hub/js/views/start.js
   var TEXT = {
     km: ["Kilometerstand eintragen", "Tippe oben im Cockpit auf den Tachostand.", { action: "set-km", label: "Eintragen" }],
     hu: ["Letzte HU eintragen", "Das Datum steht auf dem letzten Prüfbericht. Weißt du nur, wann die nächste fällig ist (Plakette hinten am Kennzeichen, Fahrzeugschein), zieh einfach zwei Jahre ab.", { service: "hu", label: "Eintragen" }],
@@ -6472,7 +6472,7 @@
     });
   }
 
-  // ../../t3-hub/js/views/setup.js
+  // ../t3-hub/js/views/setup.js
   var data = null;
   var step2 = 0;
   var dots = () => '<div class="su-dots" aria-label="Schritt '.concat(step2, ' von 3">').concat([1, 2, 3].map((i) => '<i class="'.concat(i <= step2 ? "on" : "", '"></i>')).join(""), "</div>");
@@ -6621,7 +6621,7 @@
   }
   var setupAtWelcome = () => !!document.getElementById("setup-root") && step2 === 0;
 
-  // ../../t3-hub/js/app.js
+  // ../t3-hub/js/app.js
   var APP_VERSION = "0.62";
   var TABS = [
     ["home", "Home", '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>'],
