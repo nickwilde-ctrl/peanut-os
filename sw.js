@@ -1,5 +1,5 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v2';
+var VERSION='peanut-v3';
 var FILES=['./','index.html','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2'];
 
 self.addEventListener('install',function(e){
@@ -10,11 +10,17 @@ self.addEventListener('activate',function(e){
     return Promise.all(keys.filter(function(k){return k!==VERSION}).map(function(k){return caches.delete(k)}));
   }).then(function(){return self.clients.claim()}));
 });
+// Seite und Skripte immer frisch holen, an GitHubs 10-Minuten-Zwischenspeicher vorbei.
+function fresh(req){
+  var u=req.url;
+  if(u.indexOf(self.location.origin)!==0||/\.woff2$/.test(u.split('?')[0]))return req;
+  return new Request(u+(u.indexOf('?')<0?'?':'&')+'_='+Date.now(),{credentials:'same-origin'});
+}
 // Erst Internet versuchen (dann ist die Seite aktuell), ohne Netz aus dem Speicher.
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   // Nach 3 Sekunden ohne Antwort (z. B. WLAN ohne Internet) den Speicher nehmen.
-  var net=new Promise(function(ok,fail){setTimeout(fail,3000);fetch(e.request).then(ok,fail)});
+  var net=new Promise(function(ok,fail){setTimeout(fail,3000);fetch(fresh(e.request)).then(ok,fail)});
   e.respondWith(net.then(function(r){
     if(r&&r.ok){var copy=r.clone();caches.open(VERSION).then(function(c){c.put(e.request,copy)})}
     return r;

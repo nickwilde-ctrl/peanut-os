@@ -318,7 +318,9 @@ body{font-family:Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text
      '<path d="M446 394 L458 420 L446 414 L434 420Z" style="fill:var(--nav)"/>';
   document.getElementById('map').innerHTML=m;
 // Offline: Seite im iPad speichern (sw.js)
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){r.update()});
+  var had=!!navigator.serviceWorker.controller,done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!done){done=true;location.reload()}})}
 })();
 </script>
 </body>
