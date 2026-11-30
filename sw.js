@@ -1,5 +1,5 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v7';
+var VERSION='peanut-v8';
 var TILES='peanut-tiles'; // Kartenteile: bleiben ueber Updates hinweg erhalten
 var FILES=['./','index.html','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','apple-touch-icon.png','apple-touch-icon-152.png','apple-touch-icon-167.png'];
 
