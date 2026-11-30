@@ -1,5 +1,5 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v5';
+var VERSION='peanut-v6';
 var FILES=['./','index.html','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','apple-touch-icon.png','apple-touch-icon-152.png','apple-touch-icon-167.png'];
 
 self.addEventListener('install',function(e){
