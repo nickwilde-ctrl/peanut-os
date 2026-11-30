@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>T3 Hub</title>
+  <meta name="description" content="Digitales Bordbuch für den VW T3: Tankbuch, Wartung, Touren und Kosten.">
+  <meta name="theme-color" content="#1c1d1b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="T3 Hub">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="peanut.css">
+</head>
+<body>
+  <div class="app">
+    <header class="cockpit" id="cockpit"></header>
+    <main id="view" class="view"></main>
+  </div>
+  <nav class="tabs" aria-label="Hauptnavigation"><div class="in" id="tabs"></div></nav>
+  <noscript><p style="padding:16px">T3 Hub braucht JavaScript.</p></noscript>
+  <script>/* Ergaenzungen fuer Safari unter iOS 12 (von PEANUT, nicht Teil von T3 Hub) */
+window.onerror=function(m,f,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;background:#c0392b;color:#fff;font:15px sans-serif;padding:8px 12px';d.textContent='T3 Hub Fehler: '+m+' (Zeile '+l+')';(document.body||document.documentElement).appendChild(d)};
+if(!window.structuredClone)window.structuredClone=function(o){return o===undefined?o:JSON.parse(JSON.stringify(o))};
+if(window.Blob&&!Blob.prototype.text)Blob.prototype.text=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.readAsText(b)})};
+if(window.Blob&&!Blob.prototype.arrayBuffer)Blob.prototype.arrayBuffer=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.readAsArrayBuffer(b)})};
+if(!String.prototype.replaceAll)String.prototype.replaceAll=function(a,b){return typeof a==='string'?this.split(a).join(b):this.replace(a,b)};
+if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(p){o[p[0]]=p[1]});return o};
+// aspect-ratio gibt es erst ab iOS 15: Hoehe aus der Breite berechnen
+(function(){var A=[[".hero", 1.6], [".frame-preview", 1.6], [".map", 1.5], [".att", 1.0]];if(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1/1'))return;
+  function fix(){for(var i=0;i<A.length;i++){var e=document.querySelectorAll(A[i][0]);for(var j=0;j<e.length;j++){var w=e[j].offsetWidth;if(w)e[j].style.height=Math.round(w/A[i][1])+'px'}}}
+  var t;function soon(){clearTimeout(t);t=setTimeout(fix,30)}
+  document.addEventListener('DOMContentLoaded',function(){fix();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',soon)})})();
+</script>
+  <script src="js/app.js"></script>
+</body>
+</html>

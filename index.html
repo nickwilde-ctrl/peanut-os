@@ -39,7 +39,7 @@ button{font-family:Barlow,"Helvetica Neue",sans-serif;cursor:pointer}
   font:600 15px Barlow,"Helvetica Neue",sans-serif;display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;
   -webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;padding:0}
 .nb:last-child{margin-bottom:0}
-.nb svg{width:30px;height:30px;margin-bottom:5px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nb svg{width:28px;height:28px;margin-bottom:4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .nb.on{background:var(--card);color:var(--amb)}
 .nb.due:after{content:"";position:absolute;right:22px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--red)}
 .ver{position:absolute;left:10px;top:758px;width:132px;text-align:center;font-size:10px;line-height:10px;color:var(--mut)}
@@ -211,6 +211,10 @@ button:active,.press:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .entry .dt.warn{color:var(--red);font-weight:600}
 .empty{color:var(--mut);font-size:18px;padding:14px 0;border-top:1px solid var(--line);line-height:1.35}
 
+/* T3 Hub */
+.hubc{left:152px;top:10px;width:862px;height:748px;background:#1c1d1b}
+.hubc iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+
 /* Camp */
 .lev{left:152px;top:10px;width:520px;height:748px;padding:20px 24px}
 .bub{position:relative;width:300px;height:300px;margin:18px auto 0;border-radius:50%;background:var(--menu)}
@@ -278,7 +282,7 @@ button:active,.press:active{-webkit-transform:scale(.96);transform:scale(.96)}
 <body>
 <div id="scr">
   <nav class="menu" id="menu"></nav>
-  <div class="ver">Version 8</div>
+  <div class="ver">Version 9</div>
 
   <!-- ===== Start ===== -->
   <div class="view" id="v-home">
@@ -404,6 +408,11 @@ button:active,.press:active{-webkit-transform:scale(.96);transform:scale(.96)}
    </div>
   </div>
 
+  <!-- ===== T3 Hub (uebersetzte Kopie aus ~/t3-hub, siehe tools/build-hub.sh) ===== -->
+  <div class="view hide" id="v-hub">
+    <section class="card hubc"><iframe id="hubf" title="T3 Hub"></iframe></section>
+  </div>
+
   <!-- ===== Camp ===== -->
   <div class="view hide" id="v-camp">
     <section class="card lev">
@@ -448,7 +457,7 @@ button:active,.press:active{-webkit-transform:scale(.96);transform:scale(.96)}
       <p><b>Verbrauch und Wartung</b> zählen die Kilometer per GPS, aber nur, solange PEANUT offen ist. <span id="gpskm"></span></p>
     </div>
     <div class="sbox">
-      <div class="srow" style="margin-top:0"><button class="sbtn sec" id="reload">Neu laden</button><span class="snote">Version 8 · alle Einträge bleiben gespeichert</span></div>
+      <div class="srow" style="margin-top:0"><button class="sbtn sec" id="reload">Neu laden</button><span class="snote">Version 9 · alle Einträge bleiben gespeichert</span></div>
     </div>
    </div>
   </div>
@@ -530,9 +539,10 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     wx:'<circle cx="11" cy="11" r="4.5"/><path d="M11 2v2M2 11h2M5 5l1.4 1.4M17 5l-1.4 1.4"/><path d="M10 25h13a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0 0 8z"/>',
     bus:'<rect x="4" y="5" width="22" height="17" rx="4"/><path d="M4 14h22M10 5v9M20 5v9"/><circle cx="9" cy="25" r="2"/><circle cx="21" cy="25" r="2"/>',
     camp:'<path d="M15 4 3 25h24z"/><path d="M15 4v21M11 25l4-8 4 8"/>',
+    hub:'<path d="M19.5 4.5a6 6 0 0 0-7.6 7.6L4 20l2 4 4 2 7.9-7.9a6 6 0 0 0 7.6-7.6l-3.7 3.7-3.4-.9-.9-3.4z"/>',
     set:'<circle cx="15" cy="15" r="4"/><path d="M15 3v4M15 23v4M3 15h4M23 15h4M6.5 6.5l2.8 2.8M20.7 20.7l2.8 2.8M6.5 23.5l2.8-2.8M20.7 9.3l2.8-2.8"/>'
   };
-  var items=[['home','Start'],['map','Karte'],['radio','Radio'],['wx','Wetter'],['bus','Bus'],['camp','Camp'],['set','Einstellungen']];
+  var items=[['home','Start'],['map','Karte'],['radio','Radio'],['wx','Wetter'],['bus','Bus'],['hub','T3 Hub'],['camp','Camp'],['set','Einstellungen']];
   var menu=$('menu'),html='';
   for(var i=0;i<items.length;i++)html+='<button class="nb'+(i?'':' on')+'" data-k="'+items[i][0]+'"><svg viewBox="0 0 30 30">'+icons[items[i][0]]+'</svg>'+items[i][1]+'</button>';
   menu.innerHTML=html;
@@ -546,6 +556,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     if(k==='wx')wxLoad(false);
     if(k==='camp')levStart();
     if(k==='bus')bookShow();
+    if(k==='hub'&&!$('hubf').src)$('hubf').src='hub/index.html';
   }
   on(menu,'click',function(e){var b=e.target.closest('.nb');if(b)show(b.getAttribute('data-k'))});
 
