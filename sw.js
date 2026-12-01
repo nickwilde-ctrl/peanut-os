@@ -1,5 +1,5 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v13';
+var VERSION='peanut-v14';
 importScripts('hub/files.js'); // T3 Hub: Liste der Dateien (HUB_FILES), erzeugt von tools/build-hub.sh
 var TILES='peanut-tiles'; // Kartenteile: bleiben ueber Updates hinweg erhalten
 var FILES=['./','index.html','apple-touch-icon.png','apple-touch-icon-152.png','apple-touch-icon-167.png'];
@@ -12,6 +12,9 @@ self.addEventListener('activate',function(e){
     return Promise.all(keys.filter(function(k){return k!==VERSION&&k!==TILES}).map(function(k){return caches.delete(k)}));
   }).then(function(){return self.clients.claim()}));
 });
+// Kartenspeicher begrenzen, damit fuer die T3-Hub-Daten genug Platz bleibt (aelteste Teile fliegen raus)
+var MAXT=1500,puts=0;
+function trim(c){if(++puts%40)return;c.keys().then(function(k){for(var i=0;i<k.length-MAXT;i++)c.delete(k[i])})}
 // Seite immer frisch holen, an GitHubs 10-Minuten-Zwischenspeicher vorbei.
 function fresh(req){
   var u=req.url;
@@ -22,10 +25,10 @@ self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   var u=e.request.url;
   // Kartenteile: erst Speicher, sonst Internet (und dann merken)
-  if(u.indexOf('tile.openstreetmap.org')>0){
+  if(/tile\.openstreetmap\.org|tile\.opentopomap\.org|World_Imagery\/MapServer\/tile/.test(u)){
     e.respondWith(caches.open(TILES).then(function(c){
       return c.match(u).then(function(hit){
-        return hit||fetch(e.request).then(function(r){if(r&&r.ok)c.put(u,r.clone());return r});
+        return hit||fetch(e.request).then(function(r){if(r&&r.ok){c.put(u,r.clone()).then(function(){trim(c)})}return r});
       });
     }));
     return;
