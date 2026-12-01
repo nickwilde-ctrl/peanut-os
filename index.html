@@ -140,6 +140,9 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .wside div{background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:8px 14px;margin-bottom:8px}
 .wside b{font-size:26px;white-space:nowrap}
 .wside span{display:block}
+.kinfo .rwx b{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
+.kinfo .rwx .wi{width:30px;height:30px;margin-right:6px}
+.rwarn{position:absolute;left:16px;bottom:96px;background:var(--bad);color:#fff;font-size:17px;font-weight:700;padding:8px 14px;border-radius:8px}
 .wwarn{position:absolute;left:250px;bottom:20px;background:var(--bad);color:#fff;font-size:16px;font-weight:700;padding:7px 12px;border-radius:4px}
 .whours{left:0;top:260px;width:862px;height:226px;padding:16px 18px}
 .hrow{display:-webkit-box;display:flex;margin-top:8px}
@@ -196,7 +199,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
       <div class="mrow"><button class="rprev" aria-label="Vorheriger Sender"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button><button class="pl rplay" aria-label="Abspielen"><svg viewBox="0 0 40 40" class="rico"></svg></button><button class="rnext" aria-label="Nächster Sender"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button></div>
     </div>
   </aside>
-  <div class="ver">PEANUT 12 · T3 Hub <span id="hubver"></span></div>
+  <div class="ver">PEANUT 13 · T3 Hub <span id="hubver"></span></div>
 
   <!-- T3 Hub (uebersetzte Kopie aus ~/t3-hub, siehe tools/build-hub.sh) -->
   <div class="main" id="v-hub"><iframe id="hubf" title="T3 Hub"></iframe></div>
@@ -219,9 +222,11 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
     </div>
     <div class="kinfo glass hide" id="kroute">
       <div><b class="disp rrest">–</b><span>bis zum Ziel</span></div>
-      <div><b class="disp reta">–</b><span>Ankunft</span></div>
-      <div style="max-width:360px"><b class="rdest" style="font-size:20px;line-height:1.5;font-weight:600">–</b><span>Ziel</span></div>
+      <div><b class="disp reta">–</b><span class="rtime">Ankunft</span></div>
+      <div class="rwx hide"><b class="disp rwxv">–</b><span>Wetter am Ziel</span></div>
+      <div style="max-width:250px"><b class="rdest" style="font-size:20px;line-height:1.5;font-weight:600">–</b><span>Ziel</span></div>
     </div>
+    <div class="rwarn hide" id="rwarn"></div>
     <div class="hint glass" id="hint"></div>
     <div class="attr">© OpenStreetMap-Mitwirkende · Route: OSRM</div>
   </div>
@@ -508,18 +513,42 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       routing=false;if(!j.routes||!j.routes.length){say('Keine Route gefunden');return}
       var r=j.routes[0],g=r.geometry.coordinates,pts=[],cum=[0];
       for(var i=0;i<g.length;i++){pts.push([g[i][1],g[i][0]]);if(i)cum.push(cum[i-1]+dist({lat:pts[i-1][0],lon:pts[i-1][1]},{lat:pts[i][0],lon:pts[i][1]}))}
-      var steps=[],acc=0,sc=cum[cum.length-1]/(r.distance||1);
-      r.legs[0].steps.forEach(function(s){steps.push({at:acc*sc,s:s,a1:false,a2:false});acc+=s.distance});
-      R={pts:pts,cum:cum,len:cum[cum.length-1],dur:r.duration,steps:steps,dest:d,idx:0};
+      var steps=[],acc=0,sc=cum[cum.length-1]/(r.distance||1),tsum=0;
+      r.legs[0].steps.forEach(function(s){var t=t3dur(s.distance,s.duration);steps.push({at:acc*sc,len:s.distance*sc,t:t,s:s,a1:false,a2:false});acc+=s.distance;tsum+=t});
+      R={pts:pts,cum:cum,len:cum[cum.length-1],dur:tsum,steps:steps,dest:d,idx:0,wx:null};
+      rwxLoad();
       destSaved=d;save('dest',d);offc=0;
       Map.route(pts,d);navShow(true);starShow();
       if(!quiet){if(view!=='map')show('map');Map.fit(pts);setTimeout(function(){Map.center()},5000)}
       navUpdate();
-      var e=new Date(Date.now()+r.duration*1000);
+      var e=new Date(Date.now()+tsum*1000);
       if(!quiet)speak('Route berechnet. '+sdist(R.len)+', Ankunft um '+e.getHours()+' Uhr '+e.getMinutes()+'.');
     }).catch(function(){routing=false;say('Route geht gerade nicht – ist das iPad im Internet?',3500)});
   }
-  function navEnd(){R=null;destSaved=null;save('dest',null);Map.route(null,null);navShow(false)}
+  // Fahrzeit fuer den T3: hoechstens 100 km/h, im Schnitt auf schnellen Strecken 95 km/h
+  var T3V=95/3.6;
+  function t3dur(m,sec){return Math.max(sec||0,m/T3V)}
+  function t3left(prog){var t=0;for(var i=0;i<R.steps.length;i++){var s=R.steps[i],e=s.at+s.len;
+    if(e<=prog)continue;if(s.at>=prog)t+=s.t;else if(s.len>0)t+=s.t*(e-prog)/s.len}return t}
+  function fdur(sec){var m=Math.round(sec/60);return m<60?m+' Min':Math.floor(m/60)+' Std '+two(m%60)}
+  // Wetter am Ziel und unterwegs (zur Zeit, wann du dort bist)
+  function rwxLoad(){
+    var r=R,n=r.pts.length,qs=[],fr=r.len>40000?[1/3,2/3,1]:[1];
+    fr.forEach(function(f){var p=f===1?[r.dest.lat,r.dest.lon]:r.pts[Math.min(n-1,Math.round((n-1)*f))];qs.push({f:f,lat:p[0],lon:p[1]})});
+    getJSON('https://api.open-meteo.com/v1/forecast?latitude='+qs.map(function(q){return q.lat.toFixed(3)}).join(',')+'&longitude='+qs.map(function(q){return q.lon.toFixed(3)}).join(',')+
+      '&hourly=temperature_2m,weather_code,wind_gusts_10m,precipitation_probability,is_day&timezone=auto&forecast_days=3')
+    .then(function(j){if(R!==r)return;if(!j.length)j=[j];for(var i=0;i<qs.length;i++)qs[i].h=j[i]&&j[i].hourly;r.wx=qs;rwxShow()}).catch(function(){});
+  }
+  function hourAt(h,t){if(!h)return -1;for(var i=0;i<h.time.length;i++){var d=pdt(h.time[i]).getTime();if(d+3600000>t)return i}return -1}
+  function rwxShow(){
+    var r=R;if(!r||!r.wx||!r.eta){$('rwarn').classList.add('hide');return}
+    var now=Date.now(),left=r.eta.getTime()-now,gmax=0,dest=null;
+    r.wx.forEach(function(q){var i=hourAt(q.h,now+left*q.f);if(i<0)return;var g=q.h.wind_gusts_10m[i];
+      if(q.f===1)dest={t:q.h.temperature_2m[i],c:q.h.weather_code[i],g:g,r:q.h.precipitation_probability[i]||0,day:q.h.is_day[i]};gmax=Math.max(gmax,g)});
+    if(dest){showAll('.rwx',true);var v=all('.rwxv');for(var i=0;i<v.length;i++)v[i].innerHTML=wico(dest.c,dest.day===0)+Math.round(dest.t)+'°'+(dest.r>=40?' <small style="font-size:16px;margin-left:6px">'+dest.r+' %</small>':'')}
+    var w=$('rwarn');if(gmax>=60){w.classList.remove('hide');w.textContent=(r.wx.length>1?'Böen unterwegs bis ':'Böen am Ziel bis ')+Math.round(gmax)+' km/h – Seitenwind, langsamer fahren'}else w.classList.add('hide');
+  }
+  function navEnd(){R=null;$('rwarn').classList.add('hide');showAll('.rwx',false);destSaved=null;save('dest',null);Map.route(null,null);navShow(false)}
   function locate(){ // naechster Punkt auf der Route
     var p=pos,cl=Math.cos(rad(p.lat)),best={d:1e9,j:0,t:0},n=R.pts.length;
     function scan(a,b){for(var j=a;j<b&&j<n-1;j++){
@@ -540,7 +569,8 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     setAll('.mdist',fdist(dn));setAll('.mtext',cap(tx));
     var ar=all('.marrow');for(var i=0;i<ar.length;i++)ar[i].innerHTML=marrow(nx?nx.s:null);
     setAll('.rrest',fdist(rest));
-    setAll('.reta',hhmm(new Date(Date.now()+rest/R.len*R.dur*1000)));setAll('.rdest',R.dest.name);
+    var left=t3left(L.prog),eta=new Date(Date.now()+left*1000);R.eta=eta;
+    setAll('.reta',hhmm(eta));setAll('.rtime','Ankunft · '+fdur(left));setAll('.rdest',R.dest.name);rwxShow();
     if(nx){var far=pos.kmh>70?900:(pos.kmh>40?400:200);
       if(!nx.a1&&dn<=far&&dn>120){nx.a1=true;speak('In '+sdist(dn)+' '+tx)}
       if(!nx.a2&&dn<=(pos.kmh>50?80:40)){nx.a2=true;nx.a1=true;speak('Jetzt '+tx)}}
