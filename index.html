@@ -88,7 +88,9 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .tt img{position:absolute;left:0;top:0;width:256px;height:256px}
 .rsvg{position:absolute;left:0;top:0;pointer-events:none}
 .me,.flag{position:absolute;left:0;top:0;width:44px;height:44px;display:none}
-.me svg,.flag svg{width:44px;height:44px;display:block}
+.flag svg{width:44px;height:44px;display:block}
+.me{width:32px;height:32px}
+.me svg{width:32px;height:32px;display:block}
 .attr{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--muted);background:var(--glass);padding:2px 7px;border-radius:4px}
 .glass{background:var(--glass);border:1px solid var(--hair);border-radius:12px;box-shadow:var(--shadow)}
 .spd{position:absolute;left:16px;top:16px;padding:10px 18px 12px;min-width:150px}
@@ -133,7 +135,13 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .ctl svg{width:36px;height:36px;fill:var(--fg);display:block;margin:auto}
 .ctl.play svg{fill:var(--amberink);width:42px;height:42px}
 .rbar{position:absolute;left:0;top:212px;width:862px;height:50px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
-.rbar .label{-webkit-box-flex:1;flex:1;padding-left:4px}
+.rbar .label{-webkit-box-flex:1;flex:1;padding-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtabs{display:-webkit-box;display:flex;flex:none}
+.rtabs button{height:46px;padding:0 16px;margin-right:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--fg);font-size:16px;font-weight:600}
+.rtabs button.on{background:var(--amber);border-color:var(--amber);color:var(--amberink)}
+.grid .gh{clear:both;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;padding:6px 4px 10px}
+.grid .gg{overflow:hidden}
+.grid .gnone{clear:both;font-size:17px;color:var(--muted);padding:30px 10px;line-height:1.5}
 .grid{position:absolute;left:0;top:272px;width:862px;height:476px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .st{position:relative;float:left;width:135px;height:106px;margin:0 10.4px 10px 0;border:1px solid var(--hair);border-radius:12px;background:var(--panel);color:var(--fg);padding:0;text-align:center}
 .st:nth-child(6n){margin-right:0}
@@ -158,13 +166,13 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .wside span{display:block}
 .kinfo .rwx b{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
 .kinfo .rwx .wi{width:30px;height:30px;margin-right:6px}
-.prof{position:absolute;left:16px;bottom:96px;width:600px;padding:8px 14px 8px}
-.prof .pt{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof{position:absolute;left:16px;bottom:96px;width:480px;padding:5px 10px 5px}
+.prof .pt{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prof .pt em{font-style:normal;color:var(--muted);float:right;margin-left:10px;font-weight:500}
-.prof svg{display:block;margin-top:6px}
+.prof svg{display:block;margin-top:3px}
 .prof.pmin svg{display:none}
-#v-map.hasprof .rwarn{bottom:212px}
-#v-map.hasprof.pminv .rwarn{bottom:146px}
+#v-map.hasprof .rwarn{bottom:172px}
+#v-map.hasprof.pminv .rwarn{bottom:138px}
 .trec{font-size:13px;color:var(--fg);margin-top:4px;white-space:nowrap}
 .trec i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:7px;vertical-align:1px}
 .trkx{position:absolute;left:50%;top:116px;margin-left:-170px;width:340px;height:48px;font-size:16px;font-weight:600;color:var(--fg);padding:0 14px}
@@ -263,7 +271,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
       <div class="mrow"><button class="rprev" aria-label="Vorheriger Sender"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button><button class="pl rplay" aria-label="Abspielen"><svg viewBox="0 0 40 40" class="rico"></svg></button><button class="rnext" aria-label="Nächster Sender"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button></div>
     </div>
   </aside>
-  <div class="ver">PEANUT 17 · T3 Hub <span id="hubver"></span></div>
+  <div class="ver">PEANUT 18 · T3 Hub <span id="hubver"></span></div>
 
   <!-- T3 Hub (uebersetzte Kopie aus ~/t3-hub, siehe tools/build-hub.sh) -->
   <div class="main" id="v-hub"><iframe id="hubf" title="T3 Hub"></iframe></div>
@@ -314,7 +322,9 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
         </div>
       </div>
     </section>
-    <div class="rbar"><span class="label" id="rcount">Sender</span>
+    <div class="rbar"><div class="rtabs" id="rtabs"><button data-t="mine" class="on">Meine Sender</button><button data-t="near">In der Gegend</button><button data-t="hip">Hip-Hop &amp; R&amp;B</button></div><span class="label" id="rcount">Sender</span>
+      <button class="btn sec hide" id="rnear">Neu suchen</button>
+      <button class="btn sec hide" id="rfav">+ Zu Meine Sender</button>
       <button class="btn sec hide" id="rreset">Standard zurückholen</button>
       <button class="btn sec" id="redit">Bearbeiten</button>
       <button class="btn" id="rsearch">+ Sender suchen</button></div>
@@ -432,7 +442,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   var view='hub',hubTab='home';
   function mark(k){var b=$('nav').querySelectorAll('.nb');for(var i=0;i<b.length;i++)b[i].classList[b[i].getAttribute('data-k')===k?'add':'remove']('on')}
   function show(v){view=v;['hub','map','trips','radio','wx'].forEach(function(x){$('v-'+x).classList[x===v?'remove':'add']('hide')});
-    if(v==='map')Map.attach();if(v==='wx')wxLoad(false);if(v==='trips')tripsShow();mark(v==='hub'?hubTab:v)}
+    if(v==='map')Map.attach();if(v==='wx')wxLoad(false);if(v==='trips')tripsShow();if(v==='radio'&&rtab==='near')nearLoad(false);mark(v==='hub'?hubTab:v)}
   // T3 Hub steuern: den passenden (versteckten) Reiter in T3 Hub antippen
   var hubWant=null,hubTry=0;
   function hubGo(tab){hubTab=tab;show('hub');hubWant=tab;hubTry=0;hubClick()}
@@ -467,7 +477,8 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     var fl=document.createElement('div');fl.className='flag';
     fl.innerHTML='<svg viewBox="0 0 44 44"><path d="M12 40V6" stroke="#ece6d8" stroke-width="4" stroke-linecap="round"/><path d="M12 6h22l-6 7 6 7H12z" fill="#e2735c"/></svg>';rw.appendChild(fl);
     var me=document.createElement('div');me.className='me';
-    me.innerHTML='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#f0a43a" opacity=".22"/><circle cx="22" cy="22" r="13" fill="#1c1d1b" stroke="#f0a43a" stroke-width="3"/><path d="M22 12 L29 29 L22 25 L15 29Z" fill="#f0a43a"/></svg>';
+    me.innerHTML='<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#f0a43a" opacity=".2"/><g class="mdot"><circle cx="30" cy="30" r="12" fill="#f0a43a" stroke="#1c1d1b" stroke-width="4"/></g>'+
+      '<g class="marw"><path d="M30 5 L49 51 L30 41 L11 51Z" fill="#f0a43a" stroke="#1c1d1b" stroke-width="3.5" stroke-linejoin="round"/></g></svg>';
     rw.appendChild(me);
     var vv=document.createElement('div');rw.appendChild(vv);var vias=[];
     var fv=document.createElement('div');rw.appendChild(fv);var favl=[],favOn=null;
@@ -486,7 +497,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       topo:{max:17,a:'Karte © OpenTopoMap (CC-BY-SA), Daten '+OSM,u:function(z,x,y){return 'https://'+'abc'.charAt((x+y)%3)+'.tile.opentopomap.org/'+z+'/'+x+'/'+y+'.png'}},
       sat:{max:19,a:'Luftbilder © Esri, Maxar, Earthstar Geographics',u:function(z,x,y){return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x}}
     };
-    var style=load('mstyle','auto'),headUp=load('mhead','0')==='1',rot=0,cur=null,lastHead=0;
+    var style=load('mstyle','auto'),headUp=load('mhead','0')==='1',rot=0,cur=null,lastHead=0,hadHead=false;
     function night(){var n=new Date(),w=wxData;
       if(w&&w.daily&&w.daily.sunrise){var t=two(n.getMonth()+1)+'-'+two(n.getDate());
         for(var i=0;i<w.daily.time.length;i++)if(w.daily.time[i].slice(5)===t)return n<pdt(w.daily.sunrise[i])||n>=pdt(w.daily.sunset[i])}
@@ -512,7 +523,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       if(!slot||view!=='map')return;var W0=slot.clientWidth,H0=slot.clientHeight;if(!W0)return;useStyle();
       // Fahrtrichtung oben: Karte dreht sich, solange sie dem Standort folgt
       var turn=headUp&&follow&&pos,w=W0,h=H0;
-      if(pos&&pos.head!=null&&pos.kmh>8)lastHead=pos.head;
+      if(pos&&pos.head!=null&&pos.kmh>8){lastHead=pos.head;hadHead=true}
       var tgt=turn?-lastHead:0,dd=((tgt-rot)%360+540)%360-180;rot=Math.round((rot+dd)*10)/10;
       if(turn){w=h=Math.ceil(Math.sqrt(W0*W0+H0*H0))}
       rw.style.left=Math.round((W0-w)/2)+'px';rw.style.top=Math.round((H0-h)/2)+'px';rw.style.width=w+'px';rw.style.height=h+'px';
@@ -535,8 +546,10 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       if(fv.getAttribute('data-n')!==String(favl.length)){fv.innerHTML=fh;fv.setAttribute('data-n',favl.length)}
       var fb=fv.children;for(var i=0;i<fb.length&&i<favl.length;i++)place(fb[i],favl[i].lat,favl[i].lon,x0,y0,20,20,1);
       if(dest){fl.style.display='block';place(fl,dest.lat,dest.lon,x0,y0,12,40,1)}else fl.style.display='none';
-      if(pos){me.style.display='block';place(me,pos.lat,pos.lon,x0,y0,22,22);
-        var a=me.querySelector('path');if(pos.head!=null&&pos.kmh>3){a.style.display='';a.setAttribute('transform','rotate('+pos.head+' 22 22)')}else a.style.display='none'}
+      if(pos){me.style.display='block';place(me,pos.lat,pos.lon,x0,y0,16,16);
+        // Pfeil zeigt die Fahrtrichtung; im Stand die letzte Richtung, ganz ohne Richtung ein Punkt
+        var a=me.querySelector('.marw'),hd=pos.head!=null&&pos.kmh>3?pos.head:(hadHead?lastHead:null);
+        if(hd!=null){a.style.display='';me.querySelector('.mdot').style.display='none';a.setAttribute('transform','rotate('+Math.round(hd)+' 30 30)')}else{a.style.display='none';me.querySelector('.mdot').style.display=''}}
       $('ctr').className=follow?'on':'';
     }
     var drag=null;
@@ -803,7 +816,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     else if(c.a<=at)t=(c.up?'Steigung':'Gefälle')+' läuft: noch '+km1(c.b-at)+' · bis '+pct(c.max);
     else t='<b style="color:'+(c.up?'var(--amber)':'var(--nav)')+'">'+(c.up?'Steigung':'Gefälle')+'</b> in '+km1(c.a-at)+': '+cdesc(c);
     $('ptx').innerHTML='<em>↑ '+Math.round(r.prof.ud.u)+' m  ↓ '+Math.round(r.prof.ud.d)+' m</em>'+t;
-    if(!pmin){var k=Math.round(at/400);if(pf.getAttribute('data-k')!==String(k)){pf.setAttribute('data-k',k);$('psvg').innerHTML=psvg(r.prof.d,r.prof.e,572,58,r.climbs,at)}}
+    if(!pmin){var k=Math.round(at/400);if(pf.getAttribute('data-k')!==String(k)){pf.setAttribute('data-k',k);$('psvg').innerHTML=psvg(r.prof.d,r.prof.e,460,30,r.climbs,at)}}
     else pf.setAttribute('data-k','')
   }
   function climbSay(at){var r=R;if(!r||!r.climbs)return;
@@ -1220,30 +1233,85 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     ['sunshine','sunshine live','https://stream.sunshine-live.de/live/mp3-192'],
     ['Paloma','Radio Paloma (Schlager)','https://stream.silvacast.com/RPLive/mp3-128/RadioPaloma_Homepage']
   ];
-  var own=load('own',[]),hid=load('hid',[]),ST=[],au=new Audio(),curU=load('stu',DEF[0][2]),cur=0,playing=false,redit=false;au.preload='none';
+  // Hip-Hop, Rap und R&B (Streams am 01.12.2026 geprueft)
+  var HIP=[
+    {t:'Deutschrap',l:[['Deutschrap','bigFM Deutschrap','https://stream.bigfm.de/oldschooldeutschrap/mp3-128/radiobrowser'],['Rasiert','bigFM Deutschrap rasiert','https://stream.bigfm.de/rapfeature/mp3-128/radiobrowser'],
+      ['Charts','Deutschrap Charts · rautemusik','https://deutschrap-charts-high.rautemusik.fm/'],['rm Rap','Deutschrap · rautemusik','https://deutschrap-high.rautemusik.fm/'],['Classic','Deutschrap Classic · rautemusik','https://deutschrap-classic-high.rautemusik.fm/']]},
+    {t:'Hip-Hop & Rap',l:[['Hip-Hop','bigFM Hip-Hop','https://stream.bigfm.de/hiphop/mp3-128/radiobrowser'],['HH Charts','bigFM Hip-Hop Charts','https://stream.bigfm.de/hiphopcharts/mp3-128/radiobrowser'],
+      ['HOT 97','Hot 97 New York','https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFMAAC.aac'],['Power 106','Power 106 Los Angeles','https://playerservices.streamtheworld.com/api/livestream-redirect/KPWRAAC.aac'],
+      ['XTRA','Capital XTRA London','https://media-the.musicradio.com/CapitalXTRALondonMP3'],['1Xtra','BBC Radio 1Xtra','https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/aks/bbc_1xtra.m3u8'],
+      ['The Beat','181.FM The Beat','https://listen.181fm.com/181-beat_128k.mp3'],['Old School','181.FM Old School Hip-Hop','https://listen.181fm.com/181-oldschool_128k.mp3'],['G-Funk','West Coast G-Funk','https://r.bgp.rodeo/listen/west_coast/radio.mp3']]},
+    {t:'R&B & Soul',l:[['R&B','bigFM R&B','https://stream.bigfm.de/rnb/mp3-128/radiobrowser'],['JAM FM','JAM FM Berlin · Black Music','https://stream.jam.fm/jamfm-live/mp3-192/'],['Black','JAM FM Black Label','https://stream.jam.fm/jamfm-bl/mp3-128'],
+      ['True R&B','181.FM True R&B','https://listen.181fm.com/181-rnb_128k.mp3'],['90s R&B','90s90s Soul & R&B','https://regiocast.streamabc.net/regc-90s90srnb9791660-mp3-192-2459421']]}];
+  var HIPL=[];HIP.forEach(function(g){g.o=HIPL.length;g.l.forEach(function(x){HIPL.push({s:x[0],n:x[1],u:x[2]})})});
+  // Landessender zuerst, wenn du in dem Bundesland bist
+  var LAND={'Nordrhein-Westfalen':['1LIVE','WDR 2','WDR 4','WDR 5'],'Baden-Württemberg':['SWR1 Baden-Württemberg','SWR3','Radio Regenbogen','bigFM'],'Rheinland-Pfalz':['SWR1 Rheinland-Pfalz','SWR3'],
+    'Niedersachsen':['NDR 1 Niedersachsen','NDR 2','N-JOY','radio ffn','Antenne Niedersachsen','Radio 21'],'Hamburg':['NDR 2','N-JOY'],'Schleswig-Holstein':['NDR 2','N-JOY'],'Mecklenburg-Vorpommern':['NDR 2','N-JOY'],
+    'Bayern':['Bayern 1','Bayern 3','ANTENNE BAYERN','ROCK ANTENNE'],'Hessen':['hr1','hr3','YOU FM','Hit Radio FFH'],'Sachsen':['MDR JUMP'],'Sachsen-Anhalt':['MDR JUMP'],'Thüringen':['MDR JUMP'],
+    'Berlin':['rbb 88.8','radioeins','Fritz'],'Brandenburg':['radioeins','Fritz'],'Bremen':['Bremen Eins'],'Saarland':['SR 1']};
+  var own=load('own',[]),hid=load('hid',[]),ST=[],PL=[],plk='mine',rtab=load('rtab','mine'),NEAR=load('rnear',null),nearBusy=false,nearAt=null,
+    au=new Audio(),curU=load('stu',DEF[0][2]),cur=0,playing=false,redit=false;au.preload='none';
   function stations(){ST=[];DEF.forEach(function(s){if(hid.indexOf(s[2])<0)ST.push({s:s[0],n:s[1],u:s[2],def:1})});own.forEach(function(s){ST.push({s:s.s,n:s.n,u:s.u})});
     if(!ST.length)ST.push({s:'DLF',n:'Deutschlandfunk',u:DEF[0][2],def:1});
-    cur=0;for(var i=0;i<ST.length;i++)if(ST[i].u===curU)cur=i}
-  function grid(){var gh='';for(var s=0;s<ST.length;s++)gh+='<button class="st'+(s===cur?' on':'')+'" data-i="'+s+'"><span class="sl">'+esc(ST[s].s)+'</span><span class="sn">'+esc(ST[s].n)+'</span><span class="x">×</span></button>';
-    $('grid').innerHTML=gh;$('grid').className='grid'+(redit?' edit':'');$('rcount').textContent=ST.length+' Sender'+(redit?' · zum Entfernen antippen':'');
-    $('redit').textContent=redit?'Fertig':'Bearbeiten';$('rreset').classList[redit&&hid.length?'remove':'add']('hide')}
+    var k=-1;for(var i=0;i<ST.length;i++)if(ST[i].u===curU)k=i;
+    if(plk==='mine'||!PL.length){if(k>=0||!PL.length){var so=load('sto',null);if(k<0&&so&&so.u===curU){PL=[so];plk='one';cur=0}else{PL=ST;plk='mine';cur=Math.max(0,k)}}}}
+  function tabList(){return rtab==='near'?((NEAR&&NEAR.l)||[]):(rtab==='hip'?HIPL:ST)}
+  function tile(x,i){return '<button class="st'+(x.u===curU?' on':'')+'" data-i="'+i+'"><span class="sl">'+esc(x.s)+'</span><span class="sn">'+esc(x.n)+'</span><span class="x">×</span></button>'}
+  function grid(){var gh='',mine=rtab==='mine';if(!mine)redit=false;
+    if(mine){for(var s=0;s<ST.length;s++)gh+=tile(ST[s],s);$('rcount').textContent=ST.length+' Sender'+(redit?' · zum Entfernen antippen':'')}
+    else if(rtab==='hip'){HIP.forEach(function(g){gh+='<div class="gh">'+esc(g.t)+'</div><div class="gg">';g.l.forEach(function(x,j){gh+=tile(HIPL[g.o+j],g.o+j)});gh+='</div>'});$('rcount').textContent=HIPL.length+' Sender'}
+    else{var L=(NEAR&&NEAR.l)||[];
+      if(nearBusy&&!L.length)gh='<div class="gnone">Suche Sender in deiner Gegend …</div>';
+      else if(!L.length)gh='<div class="gnone">'+(pos?'Keine Sender gefunden. Ist das iPad im Internet? Dann „Neu suchen“ antippen.':'Noch kein GPS-Signal. Sobald PEANUT weiß, wo du bist, erscheinen hier die Sender aus der Gegend.')+'</div>';
+      else{var cut=NEAR.top||0;if(cut)gh+='<div class="gh">Landessender</div><div class="gg">';for(var i=0;i<L.length;i++){if(cut&&i===cut)gh+='</div><div class="gh">Beliebt in '+esc(NEAR.st||'der Gegend')+'</div><div class="gg">';gh+=tile(L[i],i)}if(cut)gh+='</div>'}
+      $('rcount').textContent=NEAR&&NEAR.st?'📍 '+NEAR.st+(NEAR.c?', '+NEAR.c:''):(nearBusy?'Suche …':'')}
+    $('grid').innerHTML=gh;$('grid').className='grid'+(redit?' edit':'');
+    var b=$('rtabs').children;for(var i=0;i<b.length;i++)b[i].className=b[i].getAttribute('data-t')===rtab?'on':'';
+    $('redit').textContent=redit?'Fertig':'Bearbeiten';$('rreset').classList[mine&&redit&&hid.length?'remove':'add']('hide');
+    $('redit').classList[mine?'remove':'add']('hide');$('rsearch').classList[mine?'remove':'add']('hide');$('rnear').classList[rtab==='near'?'remove':'add']('hide');rfavShow()}
+  function rfavShow(){var inMine=false;for(var i=0;i<ST.length;i++)if(ST[i].u===curU)inMine=true;$('rfav').classList[rtab!=='mine'&&!inMine&&PL[cur]&&PL[cur].u===curU?'remove':'add']('hide')}
+  function rshort(n){var m=n.replace(/^(radio|Radio|RADIO)\s+/,'').replace(/\s*[|(].*$/,'');if(m.length<=10)return m||'Radio';var w=m.split(' '),r=w[0];if(w[1]&&(r+' '+w[1]).length<=10)r+=' '+w[1];return r.slice(0,10)}
+  // Sender in der Gegend: Bundesland per GPS (Nominatim), Sender aus radio-browser.info
+  function nearLoad(force){if(!pos||nearBusy)return;if(!force&&nearAt&&dist(nearAt,pos)<30000&&NEAR)return;nearBusy=true;var at={lat:pos.lat,lon:pos.lon};if(rtab==='near')grid();
+    var rv='https://nominatim.openstreetmap.org/reverse?format=json&zoom=5&lat='+at.lat.toFixed(3)+'&lon='+at.lon.toFixed(3)+'&accept-language=',info={};
+    Promise.all([getJSON(rv+'de'),getJSON(rv+'en').catch(function(){return {}})]).then(function(r){var a=r[0].address||{},b=r[1].address||{};
+      info={st:a.state||a.region||'',c:a.country||'',cc:(a.country_code||'').toUpperCase()};var names=[info.st];if(b.state&&b.state!==info.st)names.push(b.state);
+      var base='https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=80&countrycode='+info.cc;
+      return Promise.all(info.st?names.map(function(n){return getJSON(base+'&state='+encodeURIComponent(n)).catch(function(){return []})}):[getJSON(base).catch(function(){return []})])})
+    .then(function(ls){var all=[].concat.apply([],ls).sort(function(x,y){return y.clickcount-x.clickcount}),seen={},out=[],top=0;
+      if(info.cc==='DE'&&LAND[info.st])LAND[info.st].forEach(function(n){DEF.forEach(function(d){if(d[1]===n&&!seen[d[2]]){seen[d[2]]=1;out.push({s:d[0],n:d[1],u:d[2]})}})});top=out.length;
+      all.forEach(function(x){var u=x.url_resolved||x.url,nm=x.name.replace(/\s+/g,' ').replace(/^\s|\s$/g,''),nk=nm.toLowerCase();
+        if(out.length>=36||!/^[A-Za-z0-9ÄÖÜäöü]/.test(nm)||/ on Radio$/i.test(nm)||u.indexOf('https://')!==0||!/MP3|AAC/.test(x.codec)||seen[u]||seen[nk])return;seen[u]=1;seen[nk]=1;out.push({s:rshort(nm),n:nm,u:u})});
+      nearBusy=false;nearAt=at;NEAR={st:info.st,c:info.c,l:out,top:top&&out.length>top?top:0};save('rnear',NEAR);if(view==='radio')grid()})
+    .catch(function(){nearBusy=false;if(view==='radio')grid()})}
+  // Automatisch neu verbinden nach Funkloch oder Tunnel
+  var rtry=0,rtt=null,rlt=-1,rls=0;
+  function rretry(){if(!playing)return;clearTimeout(rtt);var w=[2,4,8,15,30][Math.min(rtry,4)];rtry++;rstate('Empfang weg – neuer Versuch in '+w+' s','err');
+    rtt=setTimeout(function(){rtt=null;rls=Date.now();rlt=-1;if(!playing)return;rstate('Verbinde neu …');try{au.src=curU;au.load();var p=au.play();if(p&&p.catch)p.catch(function(){})}catch(e){}},w*1000)}
+  setInterval(function(){if(!playing||rtt||(au.paused&&!rtry))return;var t=au.currentTime;if(t!==rlt){rlt=t;rls=Date.now();return}if(Date.now()-rls>20000){rls=Date.now();rretry()}},5000);
+  on(window,'online',function(){if(playing&&rtry){clearTimeout(rtt);rtry=0;rretry()}});
   function rstate(t,cls){var e=all('.rstat');for(var i=0;i<e.length;i++){e[i].textContent=t;e[i].className='rstat '+(cls||'')}$('mstat').textContent=t;$('mstat').className='ms '+(cls||'')}
-  function rshow(){var s=ST[cur];setAll('.rlogo',s.s);setAll('.rname',s.n);$('mname').textContent=s.n;
+  function rshow(){var s=PL[cur]||ST[0];setAll('.rlogo',s.s);setAll('.rname',s.n);$('mname').textContent=s.n;
     var ic=all('.rico');for(var i=0;i<ic.length;i++)ic[i].innerHTML=playing?'<rect x="10" y="8" width="7" height="24" rx="2"/><rect x="23" y="8" width="7" height="24" rx="2"/>':'<path d="M12 7v26l22-13z"/>';
-    var b=$('grid').querySelectorAll('.st');for(var i=0;i<b.length;i++)b[i].classList[i===cur?'add':'remove']('on')}
-  function play(i){cur=i;curU=ST[cur].u;save('stu',curU);playing=true;au.src=curU;rstate('Verbinde …');var p=au.play();if(p&&p.catch)p.catch(function(){});rshow()}
-  function stop(){playing=false;au.pause();au.removeAttribute('src');try{au.load()}catch(e){}rstate('Gestoppt');rshow()}
-  on(au,'playing',function(){if(playing)rstate('Läuft','live')});
+    var b=$('grid').querySelectorAll('.st'),L=tabList();for(var i=0;i<b.length;i++){var x=L[+b[i].getAttribute('data-i')];b[i].classList[x&&x.u===curU?'add':'remove']('on')}rfavShow()}
+  function play(i,L,k){if(L){PL=L;plk=k||rtab}cur=i;var s=PL[cur];curU=s.u;save('stu',curU);save('sto',{s:s.s,n:s.n,u:s.u});playing=true;rtry=0;clearTimeout(rtt);rls=Date.now();rlt=-1;au.src=curU;rstate('Verbinde …');var p=au.play();if(p&&p.catch)p.catch(function(){});rshow()}
+  function stop(){playing=false;rtry=0;clearTimeout(rtt);au.pause();au.removeAttribute('src');try{au.load()}catch(e){}rstate('Gestoppt');rshow()}
+  on(au,'playing',function(){if(playing){rtry=0;clearTimeout(rtt);rtt=null;rstate('Läuft','live')}});
+  on(au,'ended',function(){rretry()});
   on(au,'waiting',function(){if(playing)rstate('Lädt …')});
-  on(au,'error',function(){if(playing){playing=false;rstate('Kein Empfang – Internet?','err');rshow()}});
+  on(au,'error',function(){if(playing)rretry()});
   onAll('.rplay',function(){playing?stop():play(cur)});
-  onAll('.rprev',function(){play((cur+ST.length-1)%ST.length)});
-  onAll('.rnext',function(){play((cur+1)%ST.length)});
-  on($('grid'),'click',function(e){var b=e.target.closest('.st');if(!b)return;var i=+b.getAttribute('data-i'),s=ST[i];
+  onAll('.rprev',function(){play((cur+PL.length-1)%PL.length)});
+  onAll('.rnext',function(){play((cur+1)%PL.length)});
+  on($('rtabs'),'click',function(e){var b=e.target.closest('button');if(!b)return;rtab=b.getAttribute('data-t');save('rtab',rtab);if(rtab==='near')nearLoad(false);grid();$('grid').scrollTop=0});
+  on($('rnear'),'click',function(){if(!pos){say('Noch kein GPS-Signal');return}nearLoad(true)});
+  on($('rfav'),'click',function(){var s=PL[cur];if(!s)return;own.push({s:s.s,n:s.n,u:s.u});save('own',own);stations();grid();say('„'+s.n+'“ ist jetzt bei Meine Sender')});
+  on($('grid'),'click',function(e){var b=e.target.closest('.st');if(!b)return;var i=+b.getAttribute('data-i'),L=tabList(),s=L[i];if(!s)return;
+    if(rtab!=='mine'){if(s.u===curU&&playing)stop();else play(i,L);return}
     if(redit){if(!confirm('„'+s.n+'“ aus der Liste nehmen?'))return;
-      if(i===cur&&playing)stop();
+      if(s.u===curU&&playing)stop();
       if(s.def)hid.push(s.u);else own=own.filter(function(o){return o.u!==s.u});save('hid',hid);save('own',own);stations();grid();rshow();return}
-    if(i===cur&&playing)stop();else play(i)});
+    if(s.u===curU&&playing)stop();else play(i,ST,'mine')});
   on($('redit'),'click',function(){redit=!redit;grid()});
   on($('rreset'),'click',function(){hid=[];save('hid',hid);stations();grid();rshow();say('Alle Standard-Sender sind wieder da')});
   on($('rsearch'),'click',function(){var found=[];
@@ -1254,8 +1322,8 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
           if(!found.length){$('dres').innerHTML='<div class="none">Nichts Passendes gefunden. Anderen Namen versuchen.</div>';return}
           var h='';found.forEach(function(s,i){h+='<button data-i="'+i+'">'+esc(s.n)+'<span>'+esc(s.c||'')+(s.b?' · '+s.b+' kbit/s':'')+' · antippen zum Hinzufügen</span></button>'});$('dres').innerHTML=h})
         .catch(function(){$('dres').innerHTML='<div class="none">Suche geht gerade nicht – ist das iPad im Internet?</div>'})},
-      pick:function(i){var s=found[i],short=s.n.replace(/^(radio|Radio|RADIO)\s+/,'').split(/[\s\-–|(]/)[0].slice(0,8)||'Radio';
-        own.push({s:short,n:s.n,u:s.u});save('own',own);stations();grid();dclose();play(ST.length-1);say('„'+s.n+'“ hinzugefügt');
+      pick:function(i){var s=found[i],short=rshort(s.n);
+        own.push({s:short,n:s.n,u:s.u});save('own',own);stations();grid();dclose();play(ST.length-1,ST,'mine');say('„'+s.n+'“ hinzugefügt');
         setTimeout(function(){$('grid').scrollTop=99999},100)}});
   });
 

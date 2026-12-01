@@ -1,5 +1,5 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v17';
+var VERSION='peanut-v18';
 importScripts('hub/files.js'); // T3 Hub: Liste der Dateien (HUB_FILES), erzeugt von tools/build-hub.sh
 var TILES='peanut-tiles'; // Kartenteile: bleiben ueber Updates hinweg erhalten
 var OFF='peanut-offline'; // vorgeladene Karte einer geplanten Reise (wird nie automatisch geleert)
