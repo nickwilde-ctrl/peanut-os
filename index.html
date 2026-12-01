@@ -75,6 +75,13 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .lyrp button{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--fg);font-size:18px;font-weight:600;padding:11px 14px;margin-bottom:8px}
 .lyrp button span{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
 .lyrp button.on{border-color:var(--amber);color:var(--amber)}
+.lyrp .seg{display:-webkit-box;display:-webkit-flex;display:flex}
+.lyrp .seg button{-webkit-box-flex:1;-webkit-flex:1;flex:1;text-align:center;padding:10px 2px;margin:0 6px 8px 0;font-size:16px}
+.lyrp .seg button:last-child{margin-right:0}
+.lyrp .vtx{font-size:13px;color:var(--muted);margin:-2px 6px 10px}
+.rbmap{display:block;margin-top:8px;background:var(--panel2);border-radius:10px}
+.rbday{display:block;font-size:16px;padding:8px 0;border-bottom:1px solid var(--hair)}
+.rbday b{color:var(--amber);margin-right:8px}.rbday span{color:var(--muted);float:right}
 .cmp{position:absolute;left:16px;top:140px;width:56px;height:56px;padding:0;color:var(--fg)}
 .cmp svg{width:40px;height:40px;display:block;margin:auto}
 .tt{position:absolute;width:256px;height:256px;overflow:hidden}
@@ -256,7 +263,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
       <div class="mrow"><button class="rprev" aria-label="Vorheriger Sender"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button><button class="pl rplay" aria-label="Abspielen"><svg viewBox="0 0 40 40" class="rico"></svg></button><button class="rnext" aria-label="Nächster Sender"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button></div>
     </div>
   </aside>
-  <div class="ver">PEANUT 16 · T3 Hub <span id="hubver"></span></div>
+  <div class="ver">PEANUT 17 · T3 Hub <span id="hubver"></span></div>
 
   <!-- T3 Hub (uebersetzte Kopie aus ~/t3-hub, siehe tools/build-hub.sh) -->
   <div class="main" id="v-hub"><iframe id="hubf" title="T3 Hub"></iframe></div>
@@ -271,7 +278,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
       <button id="zin" aria-label="Vergrößern">+</button>
       <button id="zout" aria-label="Verkleinern">−</button>
       <button id="ctr" class="on" aria-label="Zu meinem Standort"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="8"/><path d="M17 2v6M17 26v6M2 17h6M26 17h6"/></svg></button>
-      <button id="vbtn" aria-label="Ansagen an oder aus"><svg viewBox="0 0 34 34"><path d="M6 13h5l7-6v20l-7-6H6z"/><path class="vw" d="M23 12a7 7 0 0 1 0 10M26 8a12 12 0 0 1 0 18"/><path class="vx" d="M23 13l8 8M31 13l-8 8"/></svg></button>
+      <button id="vbtn" aria-label="Ansagen einstellen"><svg viewBox="0 0 34 34"><path d="M6 13h5l7-6v20l-7-6H6z"/><path class="vw" d="M23 12a7 7 0 0 1 0 10M26 8a12 12 0 0 1 0 18"/><path class="vx" d="M23 13l8 8M31 13l-8 8"/></svg></button>
       <button id="lyr" aria-label="Kartenansicht wählen"><svg viewBox="0 0 34 34"><path d="M17 5l13 7-13 7-13-7z"/><path d="M4 18l13 7 13-7"/><path d="M4 23l13 7 13-7"/></svg></button>
     </div>
     <div class="kinfo glass" id="kfree">
@@ -290,6 +297,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
     <div class="hint glass" id="hint"></div>
     <button class="cmp glass hide" id="cmp" aria-label="Norden nach oben"><svg viewBox="0 0 40 40"><g class="cmpn"><path d="M20 4l6 16H14z" fill="#e2735c"/><path d="M20 36l6-16H14z" fill="#a39d8f"/></g></svg></button>
     <div class="lyrp glass hide" id="lyrp"></div>
+    <div class="lyrp glass hide" id="vcp"></div>
     <div class="attr">© OpenStreetMap-Mitwirkende · Route: OSRM</div>
   </div>
 
@@ -487,7 +495,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     function useStyle(){var e=eff();if(e===cur)return;cur=e;
       for(var k in tiles){tl.removeChild(tiles[k])}tiles={};
       tl.className='tl'+(STY[e].dk?' dark':'');
-      var a=$('v-map').querySelector('.attr');if(a)a.textContent=STY[e].a+' · Route: OSRM'}
+      var a=$('v-map').querySelector('.attr');if(a)a.textContent=STY[e].a+' · Route: OSRM, Valhalla/FOSSGIS'}
     function url(z,x,y){return STY[cur].u(z,x,y)}
     function mk(z,x,y){
       var d=document.createElement('div');d.className='tt';var im=document.createElement('img');im.crossOrigin='anonymous';
@@ -562,7 +570,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     LYR.forEach(function(l){h+='<button data-s="'+l[0]+'"'+(st===l[0]?' class="on"':'')+'>'+(st===l[0]?'● ':'')+l[1]+'<span>'+l[2]+'</span></button>'});
     h+='<div class="dh" style="margin-top:12px">Ausrichtung</div><button data-h="1"'+(Map.headUp()?' class="on"':'')+'>'+(Map.headUp()?'Fahrtrichtung oben':'Norden oben')+'<span>Antippen zum Umschalten</span></button>';
     $('lyrp').innerHTML=h}
-  on($('lyr'),'click',function(){var p=$('lyrp');if(p.classList.contains('hide')){lyrShow();p.classList.remove('hide');$('lyr').className='on'}else{p.classList.add('hide');$('lyr').className=''}});
+  on($('lyr'),'click',function(){var p=$('lyrp');vcClose();if(p.classList.contains('hide')){lyrShow();p.classList.remove('hide');$('lyr').className='on'}else{p.classList.add('hide');$('lyr').className=''}});
   on($('lyrp'),'click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.getAttribute('data-s')){Map.style(b.getAttribute('data-s'))}else{Map.headUp(!Map.headUp());say(Map.headUp()?'Fahrtrichtung oben':'Norden oben')}lyrShow()});
   on($('cmp'),'click',function(){Map.headUp(false);say('Norden oben');if(!$('lyrp').classList.contains('hide'))lyrShow()});
@@ -624,20 +632,44 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     if(t==='roundabout'||t==='rotary')return '<circle cx="32" cy="28" r="12"/><path d="M32 58V40"/><path d="M41 20l10-10M51 20V10H41"/>';
     return '<g transform="rotate('+(ANG[mod]||0)+' 32 40)"><path d="M32 60V14"/><path d="M18 28l14-14 14 14"/></g>';
   }
-  function speak(t){if(voice!=='1'||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1;speechSynthesis.speak(u)}catch(e){}}
-  function vshow(){var b=$('vbtn');b.className=voice==='1'?'':'off';b.querySelector('.vw').style.display=voice==='1'?'':'none';b.querySelector('.vx').style.display=voice==='1'?'none':''}
-  on($('vbtn'),'click',function(){voice=voice==='1'?'0':'1';save('voice',voice);vshow();if(voice==='1')speak('Ansagen sind an.');say(voice==='1'?'Ansagen an':'Ansagen aus')});
+  // Ansagen: Lautstaerke, Tempo, Stimme, Umfang (1 = nur Abbiegen, 2 = normal, 3 = viel)
+  var vset=load('vset',{vol:1,rate:1,lev:2,vn:''});
+  function vlist(){if(!window.speechSynthesis)return [];return speechSynthesis.getVoices().filter(function(x){return /^de/i.test(x.lang)})}
+  function speak(t,lv){if(voice!=='1'||!window.speechSynthesis)return;if((lv||2)>vset.lev)return;
+    try{var u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=vset.rate;u.volume=vset.vol;var vl=vlist();for(var i=0;i<vl.length;i++)if(vl[i].name===vset.vn)u.voice=vl[i];speechSynthesis.speak(u)}catch(e){}}
+  var VSET=[['vol','Lautstärke',[[0.4,'Leise'],[0.7,'Mittel'],[1,'Laut']]],['rate','Sprechtempo',[[0.85,'Langsam'],[1,'Normal'],[1.15,'Schnell']]],['lev','Wie viel ansagen?',[[1,'Wenig'],[2,'Normal'],[3,'Viel']]]];
+  var VLEV={1:'Nur Abbiegen, Stopps und Ziel.',2:'Dazu Vorankündigungen, Steigungen und neue Route.',3:'Dazu alle 20 Minuten Restweg und Ankunft, und Sturm-Warnungen.'};
+  function vcShow(){var h='<div class="dh">Ansagen</div><div class="seg"><button data-on="1"'+(voice==='1'?' class="on"':'')+'>An</button><button data-on="0"'+(voice!=='1'?' class="on"':'')+'>Aus</button></div>';
+    VSET.forEach(function(r){h+='<div class="dh">'+r[1]+'</div><div class="seg">';r[2].forEach(function(o){h+='<button data-k="'+r[0]+'" data-v="'+o[0]+'"'+(vset[r[0]]===o[0]?' class="on"':'')+'>'+o[1]+'</button>'});h+='</div>';if(r[0]==='lev')h+='<div class="vtx">'+VLEV[vset.lev]+'</div>'});
+    var vl=vlist();if(vl.length>1){h+='<div class="dh">Stimme</div><div class="seg" style="-webkit-flex-wrap:wrap;flex-wrap:wrap">';vl.slice(0,4).forEach(function(v){h+='<button data-vn="'+esc(v.name)+'"'+(vset.vn===v.name?' class="on"':'')+'>'+esc(v.name.split(' (')[0])+'</button>'});h+='</div>'}
+    h+='<button data-t="1" style="text-align:center;margin:4px 0 0">▶ Probe hören</button>';$('vcp').innerHTML=h}
+  function vcClose(){$('vcp').classList.add('hide');vshow()}
+  if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){if(!$('vcp').classList.contains('hide'))vcShow()};
+  function vshow(){var b=$('vbtn');b.className=!$('vcp').classList.contains('hide')?'on':(voice==='1'?'':'off');b.querySelector('.vw').style.display=voice==='1'?'':'none';b.querySelector('.vx').style.display=voice==='1'?'none':''}
+  on($('vbtn'),'click',function(){speak(' ',1);var p=$('vcp');$('lyrp').classList.add('hide');$('lyr').className='';if(p.classList.contains('hide')){vcShow();p.classList.remove('hide');$('vbtn').className='on'}else vcClose()});
+  on($('vcp'),'click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.getAttribute('data-on')){voice=b.getAttribute('data-on');save('voice',voice);if(voice==='1')speak('Ansagen sind an.',1);say(voice==='1'?'Ansagen an':'Ansagen aus')}
+    else if(b.getAttribute('data-k')){vset[b.getAttribute('data-k')]=+b.getAttribute('data-v');save('vset',vset);if(b.getAttribute('data-k')!=='lev')speak('So klingt es jetzt.',1)}
+    else if(b.getAttribute('data-vn')!=null){vset.vn=b.getAttribute('data-vn');save('vset',vset);speak('Hallo, ich bin deine neue Stimme.',1)}
+    else if(b.getAttribute('data-t')){if(voice!=='1')say('Ansagen sind aus');speak('In 300 Metern rechts abbiegen.',1)}
+    vcShow()});
   function cap(t){return t.charAt(0).toUpperCase()+t.slice(1)}
   function navShow(v){showAll('.mbox',v);$('kfree').classList[v?'add':'remove']('hide');$('kroute').classList[v?'remove':'add']('hide')}
   function routeTo(d,quiet){routeStops([d],quiet)}
   // Route ueber einen oder mehrere Stopps (letzter Stopp = Ziel)
+  var rmode=load('rmode','fast');
+  // Landstrasse: Valhalla (FOSSGIS) ohne Autobahn, Antwort im selben Format wie OSRM
+  function routeUrl(list,m){if(m!=='land')return osrmUrl(list);
+    return 'https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify({locations:list.map(function(p){return {lat:Math.round(p.lat*1e6)/1e6,lon:Math.round(p.lon*1e6)/1e6}}),costing:'auto',costing_options:{auto:{use_highways:0,top_speed:100}},format:'osrm',shape_format:'geojson'}))}
+  function mname(m){return m==='land'?'Landstraße':'Schnell'}
+  function routeSum(j){var r=j.routes[0],t=0;r.legs.forEach(function(lg){lg.steps.forEach(function(s){t+=t3dur(s.distance,s.duration)})});return {len:r.distance,t:t}}
   function osrmUrl(list){return 'https://router.project-osrm.org/route/v1/driving/'+list.map(function(p){return p.lon.toFixed(6)+','+p.lat.toFixed(6)}).join(';')+'?overview=full&geometries=geojson&steps=true'}
   function routeStops(list,quiet){
     if(routing)return;
     stops=list;save('stops',list);save('dest',null);
     if(!pos){say('Noch kein GPS – die Route kommt, sobald der Standort da ist',3500);return}
     routing=true;if(!quiet)say('Route wird berechnet …',4000);
-    getJSON(osrmUrl([pos].concat(list)))
+    var mo=rmode;getJSON(routeUrl([pos].concat(list),mo))
     .then(function(j){
       routing=false;if(!j.routes||!j.routes.length){say('Keine Route gefunden');return}
       var r=j.routes[0],g=r.geometry.coordinates,pts=[],cum=[0];
@@ -646,7 +678,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       r.legs.forEach(function(lg,li){lg.steps.forEach(function(s){if(s.maneuver.type==='arrive'&&li<r.legs.length-1)s._via=list[li].name;
         var t=t3dur(s.distance,s.duration);steps.push({at:acc*sc,len:s.distance*sc,t:t,s:s,a1:false,a2:false});acc+=s.distance;tsum+=t});legEnd.push(acc*sc)});
       var d=list[list.length-1];
-      R={pts:pts,cum:cum,len:cum[cum.length-1],dur:tsum,steps:steps,dest:d,stops:list,legEnd:legEnd,idx:0,wx:null};
+      R={pts:pts,cum:cum,len:cum[cum.length-1],dur:tsum,steps:steps,dest:d,stops:list,legEnd:legEnd,idx:0,wx:null,mode:mo};
       rwxLoad();profLoad();
       offc=0;
       Map.route(pts,list);navShow(true);starShow();
@@ -654,7 +686,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       navUpdate();
       var e=new Date(Date.now()+tsum*1000);
       if(!quiet)speak('Route berechnet. '+sdist(R.len)+', Ankunft um '+e.getHours()+' Uhr '+e.getMinutes()+'.');
-    }).catch(function(){routing=false;say('Route geht gerade nicht – ist das iPad im Internet?',3500)});
+    }).catch(function(){routing=false;say(mo==='land'?'Landstraßen-Route geht gerade nicht – in der Routen-Ansicht auf „Schnell“ umstellen':'Route geht gerade nicht – ist das iPad im Internet?',4500)});
   }
   // Fahrzeit fuer den T3: hoechstens 100 km/h, im Schnitt auf schnellen Strecken 95 km/h
   var T3V=95/3.6;
@@ -677,7 +709,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     r.wx.forEach(function(q){var i=hourAt(q.h,now+left*q.f);if(i<0)return;var g=q.h.wind_gusts_10m[i];
       if(q.f===1)dest={t:q.h.temperature_2m[i],c:q.h.weather_code[i],g:g,r:q.h.precipitation_probability[i]||0,day:q.h.is_day[i]};gmax=Math.max(gmax,g)});
     if(dest){showAll('.rwx',true);var v=all('.rwxv');for(var i=0;i<v.length;i++)v[i].innerHTML=wico(dest.c,dest.day===0)+Math.round(dest.t)+'°'+(dest.r>=40?' <small style="font-size:16px;margin-left:6px">'+dest.r+' %</small>':'')}
-    var w=$('rwarn');if(gmax>=60){w.classList.remove('hide');w.textContent=(r.wx.length>1?'Böen unterwegs bis ':'Böen am Ziel bis ')+Math.round(gmax)+' km/h – Seitenwind, langsamer fahren'}else w.classList.add('hide');
+    var w=$('rwarn');if(gmax>=60){if(!r.ws){r.ws=1;speak('Achtung, unterwegs Böen bis '+Math.round(gmax)+' Kilometer pro Stunde.',3)}w.classList.remove('hide');w.textContent=(r.wx.length>1?'Böen unterwegs bis ':'Böen am Ziel bis ')+Math.round(gmax)+' km/h – Seitenwind, langsamer fahren'}else w.classList.add('hide');
   }
   function navEnd(){R=null;stops=null;save('stops',null);$('prof').classList.add('hide');$('v-map').classList.remove('hasprof');$('rwarn').classList.add('hide');showAll('.rwx',false);save('dest',null);Map.route(null,null);navShow(false)}
   function locate(){ // naechster Punkt auf der Route
@@ -694,18 +726,19 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     if(!pos)return;
     var L=locate(),rest=Math.max(0,R.len-L.prog);
     if(L.d>60&&pos.acc<40){offc++;if(offc>=3&&Date.now()-reroute>20000){reroute=Date.now();offc=0;say('Neue Route …');speak('Route wird neu berechnet');routeStops(R.stops,true);return}}else offc=0;
-    if(R.stops.length>1&&L.prog>=R.legEnd[0]-40){var sv=R.stops[0];speak('Zwischenziel erreicht: '+sv.name);say('Stopp erreicht: '+sv.name,4000);R.stops=R.stops.slice(1);routeStops(R.stops,true);return}
-    if(rest<30){speak('Sie haben Ihr Ziel erreicht.');say('Ziel erreicht',3000);navEnd();return}
+    if(R.stops.length>1&&L.prog>=R.legEnd[0]-40){var sv=R.stops[0];speak('Zwischenziel erreicht: '+sv.name,1);say('Stopp erreicht: '+sv.name,4000);R.stops=R.stops.slice(1);routeStops(R.stops,true);return}
+    if(rest<30){speak('Sie haben Ihr Ziel erreicht.',1);say('Ziel erreicht',3000);navEnd();return}
     var nx=null;for(var i=1;i<R.steps.length;i++)if(R.steps[i].at>L.prog+8){nx=R.steps[i];break}
     var dn=nx?nx.at-L.prog:rest,tx=nx?mtext(nx.s):'Ziel erreicht';
     setAll('.mdist',fdist(dn));setAll('.mtext',cap(tx));
     var ar=all('.marrow');for(var i=0;i<ar.length;i++)ar[i].innerHTML=marrow(nx?nx.s:null);
     setAll('.rrest',fdist(rest));
     var left=t3left(L.prog),eta=new Date(Date.now()+left*1000);R.eta=eta;
-    setAll('.reta',hhmm(eta));setAll('.rtime','Ankunft · '+fdur(left));if(R.stops.length>1){setAll('.rdest',R.stops[0].name);setAll('.rdl','Stopp in '+fdist(R.legEnd[0]-L.prog)+' · noch '+(R.stops.length-1)+' danach')}else{setAll('.rdest',R.dest.name);setAll('.rdl','Ziel · antippen für Route')}rwxShow();R.prog=L.prog;if(R.prof&&!R.pbusy&&L.prog>R.pfrom+30000)profLoad(L.prog);profShow();climbSay(L.prog);
+    setAll('.reta',hhmm(eta));setAll('.rtime','Ankunft · '+fdur(left));if(R.stops.length>1){setAll('.rdest',R.stops[0].name);setAll('.rdl','Stopp in '+fdist(R.legEnd[0]-L.prog)+' · noch '+(R.stops.length-1)+' danach')}else{setAll('.rdest',R.dest.name);setAll('.rdl',R.mode==='land'?'Landstraße · antippen':'Ziel · antippen für Route')}rwxShow();R.prog=L.prog;if(R.prof&&!R.pbusy&&L.prog>R.pfrom+30000)profLoad(L.prog);profShow();climbSay(L.prog);
+    if(!R.st)R.st=Date.now();else if(Date.now()-R.st>1200000){R.st=Date.now();speak('Noch '+sdist(rest)+'. Ankunft um '+eta.getHours()+' Uhr '+eta.getMinutes()+'.',3)}
     if(nx){var far=pos.kmh>70?900:(pos.kmh>40?400:200);
       if(!nx.a1&&dn<=far&&dn>120){nx.a1=true;speak('In '+sdist(dn)+' '+tx)}
-      if(!nx.a2&&dn<=(pos.kmh>50?80:40)){nx.a2=true;nx.a1=true;speak('Jetzt '+tx)}}
+      if(!nx.a2&&dn<=(pos.kmh>50?80:40)){nx.a2=true;nx.a1=true;speak('Jetzt '+tx,1)}}
   }
   onAll('.mend',function(){if(confirm('Route beenden?'))navEnd()});
 
@@ -789,7 +822,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   function bear(a,b){var y=Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat)),x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));return (deg(Math.atan2(y,x))+360)%360}
   function tplace(t,key,p){getJSON('https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&accept-language=de&lat='+p.lat.toFixed(4)+'&lon='+p.lon.toFixed(4))
     .then(function(j){var a=j.address||{};t[key]=a.city||a.town||a.village||a.municipality||a.county||'';
-      if(a.country_code){kms.c[a.country_code]=a.country||a.country_code.toUpperCase()}if(kms.long&&kms.long.s===t.s)kms.long.n=tname(t);save('kmstat',kms);if(t===trip)save('fahrt',trip);else{save('fahrten',trips);if(view==='trips')tripsShow()}}).catch(function(){})}
+      if(a.country_code){t[key+'c']=a.country_code;kms.c[a.country_code]=a.country||a.country_code.toUpperCase()}if(kms.long&&kms.long.s===t.s)kms.long.n=tname(t);save('kmstat',kms);if(t===trip)save('fahrt',trip);else{save('fahrten',trips);if(view==='trips')tripsShow()}}).catch(function(){})}
   function tripFeed(p){
     var now=p.t;
     if(trip&&now-trip.lt>10*60000)tripEnd();
@@ -811,10 +844,10 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   function tripEnd(){
     var t=trip;trip=null;save('fahrt',null);tripBadge();if(!t||t.km<1000){if(view==='trips')tripsShow();return}
     var lp=t.lp;t.pts.push([Math.round(lp.lat*1e5),Math.round(lp.lon*1e5),t.ar!=null?Math.round(t.ar):null,Math.round((t.lt-t.s)/1000)]);
-    var o={s:t.s,e:t.lt,km:t.km,mov:t.mov,vmax:t.vmax,up:t.up,dn:t.dn,amax:t.amax,pts:t.pts,from:t.from,to:''};
+    var o={s:t.s,e:t.lt,km:t.km,mov:t.mov,vmax:t.vmax,up:t.up,dn:t.dn,amax:t.amax,pts:t.pts,from:t.from,fromc:t.fromc,to:''};
     trips.unshift(o);if(trips.length>40)trips.length=40;statAdd(o);save('kmstat',kms);
     while(!saveOk('fahrten',trips)&&trips.length>1)trips.pop(); // Speicher voll: aelteste Fahrten weg
-    tplace(o,"to",lp);if(view==='trips'){tsel=0;tripsShow()}
+    tplace(o,"to",lp);if(view==='trips'){tsel=0;rb=null;tripsShow()}
   }
   setInterval(function(){if(trip&&Date.now()-trip.lt>10*60000)tripEnd()},60000);
   function ddate(t){var d=new Date(t);return tage[d.getDay()]+', '+d.getDate()+'. '+mon[d.getMonth()]+' · '+hhmm(d)}
@@ -840,12 +873,12 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       (kms.hi?'<div class="sub">Höchster Punkt: '+Math.round(kms.hi.m)+' m · '+ddate(kms.hi.s).split(' · ')[0]+'</div>':'')+
       '<div class="label" style="margin-top:16px">Kilometer pro Monat</div><div class="bars">'+bars+'</div>'+
       '<div class="label" style="margin-top:16px">Länder</div><div class="sub" style="margin-top:4px;font-size:17px">'+(cs||'Noch keine – kommen mit den nächsten Fahrten.')+'</div>'+
-      '<div class="tbtn"><button class="btn" data-a="smap">Alle Fahrten auf Karte</button><button class="btn sec" data-a="sreset">Zurücksetzen</button></div>';
+      '<div class="tbtn"><button class="btn" data-a="rb">Reise-Rückblick</button><button class="btn sec" data-a="smap">Alle Fahrten auf Karte</button><button class="btn sec" data-a="sreset">Zurücksetzen</button></div>';
   }
 
   // ---------- Reisen vorab planen (Etappen mit Uebernachtungen) ----------
   var plans=load('plans',[]),psel=null,statOn=false;
-  function planSave(){save('plans',plans.map(function(p){return {n:p.n,stops:p.stops,calc:p.calc}}))}
+  function planSave(){save('plans',plans.map(function(p){return {n:p.n,stops:p.stops,calc:p.calc,mode:p.mode,go:p.go}}))}
   function planDays(pl){var days=[],a=0;for(var i=1;i<pl.stops.length;i++)if(pl.stops[i].night||i===pl.stops.length-1){days.push({a:a,b:i});a=i}return days}
   function newPlan(){var n=prompt('Wie soll die Reise heißen?','Reise '+new Date().getFullYear());if(n===null)return;
     plans.unshift({n:n.replace(/^\s+|\s+$/g,'')||'Reise',stops:[],calc:null});psel=0;tsel=null;statOn=false;planSave();tripsShow();planAdd()}
@@ -858,7 +891,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   function planPush(p){plans[psel].stops.push({lat:p.lat,lon:p.lon,name:p.name,night:false,arr:''});dclose();say('„'+p.name+'“ hinzugefügt');planChanged()}
   function planChanged(){var pl=plans[psel];pl.calc=null;pl.err=false;planSave();tripsShow();planCalc(pl)}
   function planCalc(pl){if(pl.stops.length<2||pl.busy)return;pl.busy=true;var key=JSON.stringify(pl.stops.map(function(x){return [x.lat,x.lon]}));
-    getJSON(osrmUrl(pl.stops)).then(function(j){
+    getJSON(routeUrl(pl.stops,pl.mode)).then(function(j){
       if(!j.routes||!j.routes.length)throw 0;
       var r=j.routes[0],g=r.geometry.coordinates,pts=[],cum=[0];
       for(var i=0;i<g.length;i++){pts.push([g[i][1],g[i][0]]);if(i)cum.push(cum[i-1]+dist({lat:pts[i-1][0],lon:pts[i-1][1]},{lat:pts[i][0],lon:pts[i][1]}))}
@@ -884,7 +917,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     var h='<span class="label">Geplante Reise</span><h2 class="disp">'+esc(pl.n)+'</h2>';
     if(S.length<2)h+='<div class="tnone">'+(S.length?'Start: <b>'+esc(S[0].name)+'</b>. Füge jetzt das erste Ziel hinzu.':'Füge zuerst den Start hinzu, z. B. dein Zuhause, dann die Ziele der Reihe nach.')+'<br><br>Mit 🌙 markierst du, wo du übernachtest. Dort endet ein Reisetag.</div>';
     else if(!c)h+='<div class="sub">'+(pl.err?'Berechnung ging nicht – ist das iPad im Internet? <button class="btn sec" data-a="calc" style="height:36px">Nochmal</button>':'Strecke wird berechnet …')+'</div>';
-    else{var T=0;c.legs.forEach(function(l){T+=l.t});h+='<div class="sub">'+days.length+(days.length>1?' Tage':' Tag')+' · '+km1(c.lb[c.lb.length-1])+' · '+fdur(T)+' Fahrzeit mit dem T3</div>'}
+    else{var T=0;c.legs.forEach(function(l){T+=l.t});h+='<div class="sub">'+days.length+(days.length>1?' Tage':' Tag')+' · '+km1(c.lb[c.lb.length-1])+' · '+fdur(T)+' Fahrzeit mit dem T3'+(pl.mode==='land'?' · über Landstraßen':'')+'</div>'}
     function row(i){var x=S[i],last=i===S.length-1,leg=c&&i>0?' · '+km1(c.lb[i]-c.lb[i-1])+' · '+fdur(c.legs[i-1].t):'';
       return '<div class="pst"><div class="pn"><b>'+(i===0?'Start: ':'')+esc(x.name)+'</b><span>'+(i===0?'Hier geht es los':(x.night&&!last?'🌙 Übernachtung':last?'Ziel der Reise':'Stopp'))+leg+'</span></div>'+
         (i>0?'<button data-a="up" data-s="'+i+'">↑</button>':'')+(i<S.length-1?'<button data-a="dn" data-s="'+i+'">↓</button>':'')+
@@ -896,7 +929,9 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
         (dep?'<div class="pinfo" style="color:var(--fg)">Ankunft '+arr+' Uhr → <b style="color:var(--amber)">losfahren um '+hhmm(dep.dep)+' Uhr</b></div>':'')+
         '<button class="btn" data-a="go" data-d="'+k+'">Etappe starten</button><button class="btn sec" data-a="arr" data-d="'+k+'">⏰ Ankunftszeit</button></div>';
       for(var i=d.a+1;i<=d.b;i++)h+=row(i)});
-    h+='<div class="tbtn"><button class="btn" data-a="add">+ Ort hinzufügen</button>'+(c?'<button class="btn sec" data-a="pmap">Auf Karte</button>':'')+'<button class="btn sec" data-a="ren">Umbenennen</button><button class="btn sec" data-a="pdel">Löschen</button></div>';
+    if(S.length>=2)h+='<div class="pday"><h3>Streckenart: '+(pl.mode==='land'?'Landstraße (ohne Autobahn)':'Schnell (Autobahn erlaubt)')+'</h3><button class="btn sec" data-a="pmode">Auf '+(pl.mode==='land'?'„Schnell“':'„Landstraße“')+' umstellen</button></div>';
+    if(c)h+='<div class="pday"><h3>Karte ohne Internet</h3><div class="pinfo" id="offp">'+offTxt(pl)+'</div>'+(offRun?'<button class="btn sec" data-a="offx">Abbrechen</button>':(offm&&offm.n===pl.n?'<button class="btn sec" data-a="offl">Neu laden</button><button class="btn sec" data-a="offdel">Offline-Karte löschen</button>':'<button class="btn" data-a="offl">📥 Karte offline speichern</button>'))+'</div>';
+    h+='<div class="tbtn"><button class="btn" data-a="add">+ Ort hinzufügen</button>'+(c?'<button class="btn sec" data-a="pmap">Auf Karte</button>':'')+(pl.go?'<button class="btn sec" data-a="rb">Rückblick</button>':'')+'<button class="btn sec" data-a="ren">Umbenennen</button><button class="btn sec" data-a="pdel">Löschen</button></div>';
     $('tdet').innerHTML=h;
     if(S.length>=2&&!c&&!pl.err)planCalc(pl);
     else if(c&&!c.prof&&!pl.pt&&!pl.busy){pl.pt=true;pl.calc=null;planCalc(pl)} // Hoehen fehlten: einmal nachholen
@@ -909,10 +944,73 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     else if(a==='rm'){if(confirm('„'+S[i].name+'“ aus der Reise nehmen?')){S.splice(i,1);planChanged()}}
     else if(a==='arr'){var hm=askTime('Wann willst du in „'+S[d.b].name+'“ ankommen? (z. B. 18:00, leer lassen = keine)',S[d.b].arr);if(hm===null&&!S[d.b].arr)return;S[d.b].arr=hm||'';planSave();tripsShow()}
     else if(a==='go'){if(!pos){say('Noch kein GPS-Signal');return}var l=[];for(var k=d.a+1;k<=d.b;k++)l.push({lat:S[k].lat,lon:S[k].lon,name:S[k].name});
-      if(confirm('Etappe nach „'+S[d.b].name+'“ jetzt starten? Die Route beginnt an deinem Standort.')){show('map');speak('Route wird berechnet');routeStops(l)}}
+      if(confirm('Etappe nach „'+S[d.b].name+'“ jetzt starten? Die Route beginnt an deinem Standort.')){if(!pl.go){pl.go=Date.now();planSave()}rmode=pl.mode||'fast';save('rmode',rmode);show('map');speak('Route wird berechnet');routeStops(l)}}
     else if(a==='pmap'){show('map');Map.track(pl.calc.line);Map.fit(pl.calc.line);var x=$('trkx');x.textContent='Reise „'+pl.n+'“ · ausblenden ×';x.classList.remove('hide')}
-    else if(a==='ren'){var n=prompt('Neuer Name:',pl.n);if(n){pl.n=n;planSave();tripsShow()}}
+    else if(a==='ren'){var n=prompt('Neuer Name:',pl.n);if(n){if(offm&&offm.n===pl.n){offm.n=n;save('offmap',offm)}pl.n=n;planSave();tripsShow()}}
+    else if(a==='pmode'){pl.mode=pl.mode==='land'?'fast':'land';planChanged()}
+    else if(a==='offl')offLoad(pl);
+    else if(a==='offx'){if(offRun)offRun.stop=true}
+    else if(a==='offdel'){if(confirm('Offline-Karte für „'+pl.n+'“ löschen?')){caches.delete(OFF);offm=null;save('offmap',null);tripsShow()}}
+    else if(a==='rb')rbFrom(pl.go-3600000,Math.min(Date.now()+1,pl.go+(planDays(pl).length+7)*86400000),'Rückblick: '+pl.n);
     else if(a==='pdel'){if(confirm('Reise „'+pl.n+'“ löschen? Das lässt sich nicht rückgängig machen.')){plans.splice(psel,1);psel=null;planSave();tripsShow()}}}
+
+  // ---------- Karte offline vorladen (OpenStreetMap: grob entlang der Strecke, genau an den Orten) ----------
+  var OFF='peanut-offline',offm=load('offmap',null),offRun=null;
+  function tUrl(z,x,y){return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
+  function tX(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z))}
+  function tY(lat,z){var s=Math.sin(rad(lat));return Math.floor((0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*Math.pow(2,z))}
+  function offTiles(pl){var set={},ks=[],hi=0,ln=pl.calc.line,pts=[];
+    function add(z,x,y){var k=z+'/'+x+'/'+y;if(!set[k]){set[k]=1;ks.push(k);if(z>=13)hi++}}
+    for(var i=0;i<ln.length;i++){var A=ln[i],B=ln[i+1];pts.push(A);if(!B)break;var d=dist({lat:A[0],lon:A[1]},{lat:B[0],lon:B[1]}),n=Math.floor(d/1500);
+      for(var k=1;k<=n;k++)pts.push([A[0]+(B[0]-A[0])*k/(n+1),A[1]+(B[1]-A[1])*k/(n+1)])}
+    for(var z=6;z<=12;z++){var r=z>=10?1:0;pts.forEach(function(p){var x=tX(p[1],z),y=tY(p[0],z);for(var dx=-r;dx<=r;dx++)for(var dy=-r;dy<=r;dy++)add(z,x+dx,y+dy)})}
+    // genauer nur an den Orten der Reise: hoechstens 200 Teile (Regel von OpenStreetMap)
+    for(var z=13;z<=14;z++)pl.stops.forEach(function(p){var x=tX(p.lon,z),y=tY(p.lat,z);for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++)if(hi<200)add(z,x+dx,y+dy)});
+    return ks}
+  function offTxt(pl){if(offRun)return offRun.n===pl.n?'Wird gespeichert: '+offRun.i+' von '+offRun.all+' Kartenteilen …':'Gerade wird die Karte für „'+esc(offRun.n)+'“ gespeichert.';
+    if(offm&&offm.n===pl.n)return '✓ Gespeichert am '+ddate(offm.t).split(' · ')[0]+' ('+offm.cnt+' Kartenteile). Gilt für die Kartenarten Automatisch, Hell und Dunkel.';
+    return 'Lädt die Karte entlang der Strecke vorher aufs iPad, am besten im WLAN. Unterwegs ohne Netz ist sie auf der Strecke etwas gröber, an den Orten der Reise genauer.'+(offm?' Die gespeicherte Karte für „'+esc(offm.n)+'“ wird dabei ersetzt.':'')}
+  function offProg(){var e=$('offp');if(e&&psel!=null&&plans[psel])e.textContent=offTxt(plans[psel])}
+  function offLoad(pl){if(!window.caches){alert('Das geht auf diesem iPad leider nicht.');return}if(offRun)return;var ks=offTiles(pl);
+    if(!confirm('Karte für „'+pl.n+'“ offline speichern?\n\n'+ks.length+' Kartenteile, etwa '+Math.max(1,Math.round(ks.length*0.018))+' MB. Das dauert ein paar Minuten. PEANUT dabei offen lassen.'))return;
+    offRun={n:pl.n,i:0,ok:0,all:ks.length,stop:false};tripsShow();
+    caches.delete(OFF).then(function(){return caches.open(OFF)}).then(function(c){var q=0,act=2;
+      function one(){if(offRun.stop||q>=ks.length){if(--act===0)done();return}var p=ks[q++].split('/'),u=tUrl(p[0],p[1],p[2]);
+        fetch(u+'?peanut=off',{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return c.put(u,r)}).then(function(){offRun.ok++},function(){}).then(function(){offRun.i++;if(offRun.i%10===0)offProg();one()})}
+      function done(){var r=offRun;offRun=null;
+        if(r.stop){caches.delete(OFF);offm=null;save('offmap',null);say('Abgebrochen')}
+        else{offm={n:r.n,cnt:r.ok,t:Date.now()};save('offmap',offm);say(r.ok<r.all*0.9?'Fertig, aber '+(r.all-r.ok)+' Teile fehlen – später „Neu laden“':'Karte ist offline gespeichert',4500)}
+        if(view==='trips')tripsShow()}
+      one();one()}).catch(function(){offRun=null;say('Speichern geht gerade nicht');if(view==='trips')tripsShow()})}
+
+  // ---------- Reise-Rueckblick: alle Fahrten eines Zeitraums auf einer Seite ----------
+  var rb=null;
+  function rbFrom(a,b,title){rb={l:trips.filter(function(t){return t.s>=a&&t.s<b}).reverse(),n:title,a:a,b:b};psel=null;tsel=null;statOn=false;tripsShow();$('tdet').scrollTop=0}
+  function pday(s){var m=(s||'').match(/^\s*(\d{1,2})\.(\d{1,2})\.?(\d{2,4})?\s*$/);if(!m)return null;var n=new Date(),y=m[3]?(+m[3]<100?2000+(+m[3]):+m[3]):n.getFullYear(),d=new Date(y,+m[2]-1,+m[1]);
+    if(!m[3]&&d>n)d.setFullYear(y-1);return isNaN(d.getTime())?null:d}
+  function dmy(d){return d.getDate()+'.'+(d.getMonth()+1)+'.'}
+  function rbAsk(){var d0=new Date(Date.now()-13*86400000),a=prompt('Rückblick ab welchem Tag? (z. B. '+dmy(d0)+')',dmy(d0));if(a===null)return;var A=pday(a);if(!A){say('Bitte so eingeben: 12.7.',3000);return}
+    var b=prompt('Bis zu welchem Tag?',dmy(new Date()));if(b===null)return;var B=pday(b);if(!B){say('Bitte so eingeben: 26.7.',3000);return}if(B<A){var x=A;A=B;B=x}B.setDate(B.getDate()+1);
+    rbFrom(A.getTime(),B.getTime(),'Rückblick')}
+  function rbMap(l){var W=476,H=300,a=90,b=-90,c=180,d=-180;l.forEach(function(t){t.pts.forEach(function(q){var la=q[0]/1e5,lo=q[1]/1e5;a=Math.min(a,la);b=Math.max(b,la);c=Math.min(c,lo);d=Math.max(d,lo)})});
+    var k=Math.cos(rad((a+b)/2)),sx=(d-c)*k||0.01,sy=(b-a)||0.01,f=Math.min((W-40)/sx,(H-40)/sy),ox=(W-sx*f)/2,oy=(H-sy*f)/2;
+    function X(lo){return (ox+(lo-c)*k*f).toFixed(1)}function Y(la){return (oy+(b-la)*f).toFixed(1)}
+    var o='<svg class="rbmap" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">',ends={};
+    l.forEach(function(t){var p='';t.pts.forEach(function(q,i){p+=(i?'L':'M')+X(q[1]/1e5)+' '+Y(q[0]/1e5)});o+='<path d="'+p+'" fill="none" stroke="#f0a43a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'});
+    l.forEach(function(t,i){var q=t.pts[t.pts.length-1],nx=l[i+1],last=!nx||new Date(nx.s).toDateString()!==new Date(t.s).toDateString();
+      if(last&&t.to&&!ends[t.to]){ends[t.to]=1;o+='<circle cx="'+X(q[1]/1e5)+'" cy="'+Y(q[0]/1e5)+'" r="5" fill="#ece6d8"/><text x="'+(+X(q[1]/1e5)+8)+'" y="'+(+Y(q[0]/1e5)+4)+'" font-size="12" fill="#ece6d8">'+esc(t.to)+'</text>'}});
+    var s=l[0].pts[0];o+='<circle cx="'+X(s[1]/1e5)+'" cy="'+Y(s[0]/1e5)+'" r="6" fill="#7fa8e8"/></svg>';return o}
+  function rbShow(){var l=rb.l,km=0,mov=0,up=0,hi=null,days=[],cc={},dk={};
+    l.forEach(function(t){km+=t.km;mov+=t.mov;up+=t.up;if(t.amax!=null&&(hi==null||t.amax>hi))hi=t.amax;if(t.fromc)cc[t.fromc]=1;if(t.toc)cc[t.toc]=1;
+      var k=new Date(t.s).toDateString();if(!dk[k]){dk[k]={s:t.s,km:0,f:t.from,to:t.to};days.push(dk[k])}dk[k].km+=t.km;if(t.to)dk[k].to=t.to});
+    var a=new Date(rb.a+3600000),b=new Date(Math.min(rb.b-1,Date.now())),h='<span class="label">'+a.getDate()+'. '+mon[a.getMonth()]+' – '+b.getDate()+'. '+mon[b.getMonth()]+' '+b.getFullYear()+'</span><h2 class="disp">'+esc(rb.n)+'</h2>';
+    if(!l.length){$('tdet').innerHTML=h+'<div class="tnone">In dieser Zeit hat PEANUT keine Fahrten aufgezeichnet.</div><div class="tbtn"><button class="btn sec" data-a="rbask">Andere Zeit wählen</button></div>';return}
+    var cs='';for(var c in cc)cs+='<span style="margin-right:14px;white-space:nowrap">'+flag(c)+' '+esc(kms.c[c]||c.toUpperCase())+'</span>';
+    h+='<div class="tst"><div><b class="disp">'+km1(km)+'</b><span class="label">Gefahren</span></div><div><b class="disp">'+days.length+'</b><span class="label">Fahrtage</span></div><div><b class="disp">'+fdur(mov)+'</b><span class="label">Fahrzeit</span></div>'+
+      '<div><b class="disp">↑ '+Math.round(up)+' m</b><span class="label">Bergauf</span></div><div><b class="disp">'+(hi!=null?Math.round(hi)+' m':'–')+'</b><span class="label">Höchster Punkt</span></div><div><b class="disp">'+km1(km/days.length)+'</b><span class="label">Pro Fahrtag</span></div></div>'+
+      (cs?'<div class="sub" style="font-size:17px">'+cs+'</div>':'')+rbMap(l)+'<div class="label" style="margin-top:16px">Tag für Tag</div>';
+    days.forEach(function(d,i){h+='<div class="rbday"><b>Tag '+(i+1)+'</b>'+ddate(d.s).split(' · ')[0]+' · '+esc((d.f||'?')+(d.to&&d.to!==d.f?' → '+d.to:''))+'<span>'+km1(d.km)+'</span></div>'});
+    $('tdet').innerHTML=h+'<div class="tbtn"><button class="btn" data-a="rbmap">Auf Karte</button><button class="btn sec" data-a="rbask">Andere Zeit wählen</button></div>'}
 
   function tripsShow(){
     var n=new Date(),yr=0;for(var k in kms.m)if(k.indexOf(n.getFullYear()+'-')===0)yr+=kms.m[k];
@@ -924,6 +1022,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     trips.forEach(function(t,i){h+='<button class="ti'+(i===tsel?' on':'')+'" data-i="'+i+'"><small>'+ddate(t.s)+'</small><b>'+esc(tname(t))+'</b><span>'+km1(t.km)+' · '+fdur(t.mov)+'</span></button>'});
     $('tlist').innerHTML=h;tripsCur();
     if(psel!=null&&plans[psel]){planShow();return}
+    if(rb){rbShow();return}
     if(statOn){statShow();return}
     var t=trips[tsel];
     if(tsel==null||!t){$('tdet').innerHTML='<h2>Deine Fahrten</h2><div class="tnone">PEANUT zeichnet jede Fahrt automatisch auf, sobald du schneller als 10 km/h fährst. Nach 10 Minuten Stillstand ist die Fahrt fertig und erscheint links.<br><br>Wichtig: PEANUT muss dabei offen sein und das iPad an bleiben.<br><br>Oben kannst du Reisen vorab planen: Orte der Reihe nach, Übernachtungen und Ankunftszeiten.<br><br>Alles bleibt nur auf diesem iPad, in deinen T3-Hub-Daten ändert sich nichts.</div>';return}
@@ -939,13 +1038,16 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   on($('tlist'),'click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.id==='tstop'){if(confirm('Fahrt jetzt beenden?'))tripEnd();return}
     if(b.id==='pnew'){newPlan();return}
-    psel=null;tsel=null;statOn=false;
+    psel=null;tsel=null;statOn=false;rb=null;
     if(b.id==='tstat')statOn=true;else if(b.getAttribute('data-p')!=null)psel=+b.getAttribute('data-p');else tsel=+b.getAttribute('data-i');
     tripsShow();$('tdet').scrollTop=0});
   on($('tdet'),'click',function(e){var b=e.target.closest('button');if(!b)return;
     if(psel!=null){planClick(b);return}
+    if(rb){var a=b.getAttribute('data-a');if(a==='rbask')rbAsk();
+      if(a==='rbmap'){var ls=rb.l.map(function(t){return t.pts.map(function(q){return [q[0]/1e5,q[1]/1e5]})});show('map');Map.track(ls);Map.fit(ls);var x=$('trkx');x.textContent=rb.n+' · ausblenden ×';x.classList.remove('hide')}return}
     if(statOn){var a=b.getAttribute('data-a');
       if(a==='smap'){if(!trips.length){say('Noch keine Fahrten');return}var ls=trips.map(function(t){return t.pts.map(function(q){return [q[0]/1e5,q[1]/1e5]})});show('map');Map.track(ls);Map.fit(ls);var x=$('trkx');x.textContent='Alle Fahrten · ausblenden ×';x.classList.remove('hide')}
+      if(a==='rb')rbAsk();
       if(a==='sreset'&&confirm('Übersicht auf null setzen? Die einzelnen Fahrten bleiben erhalten.')){statReset();save('kmstat',kms);tripsShow()}return}
     var t=trips[tsel];if(!t)return;
     if(b.id==='tdel'){if(confirm('Diese Fahrt löschen? Das lässt sich nicht rückgängig machen. (Die Übersicht zählt sie weiter mit.)')){trips.splice(tsel,1);save('fahrten',trips);tsel=null;tripsShow()}return}
@@ -980,7 +1082,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     var best=0,bc=1e18;for(var i=0;i<l.length;i++){var a=i===0?(pos||l[0]):l[i-1],b=l[i],c=dist(a,p)+dist(p,b)-dist(a,b);if(c<bc){bc=c;best=i}}
     l.splice(best,0,{lat:p.lat,lon:p.lon,name:p.name});dclose();say('Stopp „'+p.name+'“ eingefügt',3000);speak('Route wird berechnet');routeStops(l)}
   on($('goal'),'click',function(){
-    speak(' '); // iPad erlaubt Ansagen erst nach einem Tippen
+    speak(' ',1); // iPad erlaubt Ansagen erst nach einem Tippen
     found=null;var em=R?'<em data-a="star">☆</em><em class="add" data-a="add">+Stopp</em>':'<em data-a="star">☆</em>';
     dlg({title:'Wohin?',sub:R?'Antippen = neues Ziel. „+Stopp“ = als Zwischenziel in die laufende Route.':'Favorit antippen oder Ort, Adresse oder Name suchen. ☆ merkt einen Ort.',label:'Ziel',ph:'Ort oder Adresse',nofocus:favs.length>0,start:function(){return favList(!!R)},
       extra:{t:'★ Hier merken',fn:function(){if(!pos){say('Noch kein GPS-Signal');return}if(favAdd(pos.lat,pos.lon,'Mein Platz','gespeichert am '+new Date().toLocaleDateString('de-DE')))$('dres').innerHTML=favList(!!R)}},
@@ -996,16 +1098,23 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   });
 
   // ---------- Laufende Route: Stopps ansehen, entfernen, hinzufuegen; Abfahrtsplaner ----------
-  function stopList(){if(!R)return '';var h='<div class="dh">Deine Route</div>',at=R.prog||0,tl=t3left(at);
+  function rcmpTxt(){var c=R&&R.cmp;if(!c)return 'Vergleich wird berechnet …';if(c.err)return 'Vergleich geht gerade nicht';
+    var dt=c.t-t3left(R.prog||0),dl=c.len-Math.max(0,R.len-(R.prog||0));
+    return mname(c.m)+': '+(dt>=0?'+ ':'− ')+fdur(Math.abs(dt))+' · '+(dl>=0?'+ ':'− ')+km1(Math.abs(dl))}
+  function rcmpLoad(){var r=R;if(!r||!pos||(r.cmp&&!r.cmp.err&&Date.now()-r.cmp.at<300000))return;var m=r.mode==='land'?'fast':'land';
+    getJSON(routeUrl([pos].concat(r.stops),m)).then(function(j){if(R!==r)return;var x=routeSum(j);r.cmp={m:m,len:x.len,t:x.t,at:Date.now()};var e=$('rcmp');if(e)e.textContent=rcmpTxt()})
+    .catch(function(){if(R!==r)return;r.cmp={err:1,at:0};var e=$('rcmp');if(e)e.textContent=rcmpTxt()})}
+  function stopList(){if(!R)return '';var h='<div class="dh">Streckenart</div><button class="stp" data-i="-1" data-a="mode"><b>'+(R.mode==='land'?'Landstraße':'Schnell')+'</b>'+(R.mode==='land'?'ohne Autobahn':'Autobahn erlaubt')+'<span id="rcmp">'+rcmpTxt()+'</span><em data-a="mode">⇄</em></button><div class="dh">Deine Route</div>',at=R.prog||0,tl=t3left(at);
     R.stops.forEach(function(st,i){var last=i===R.stops.length-1,e=R.legEnd[i],eta=new Date(Date.now()+(tl-t3left(e))*1000);
       h+='<button class="stp" data-i="'+i+'"><b>'+(last?'Ziel':(i+1)+'.')+'</b>'+esc(st.name)+'<span>in '+fdist(Math.max(0,e-at))+' · an '+hhmm(eta)+' Uhr</span>'+(R.stops.length>1?'<em data-a="del">×</em>':'')+'</button>'});
     if(remind)h+='<div class="none">⏰ Erinnerung zum Losfahren um '+hhmm(new Date(remind.t+600000))+' Uhr ist gestellt.</div>';
     return h}
-  on($('kroute'),'click',function(){if(!R)return;found=null;
+  on($('kroute'),'click',function(){if(!R)return;found=null;rcmpLoad();
     dlg({title:'Deine Route',sub:'× entfernt einen Stopp. Unten kannst du weitere Stopps suchen.',label:'Stopp hinzufügen',ph:'Ort oder Adresse',nofocus:true,start:stopList,
       extra:{t:'⏰ Wann losfahren?',fn:planDepart},
       search:function(q){geoSearch(q,'<em class="add" data-a="add">+Stopp</em>')},
-      pick:function(i,a,b){if(b.className.indexOf('stp')>=0){if(a==='del'){var l=R.stops.slice(),n=l.splice(i,1)[0];if(confirm('„'+n.name+'“ aus der Route nehmen?')){dclose();routeStops(l)}}return}
+      pick:function(i,a,b){if(b.getAttribute('data-a')==='mode'){rmode=R.mode==='land'?'fast':'land';save('rmode',rmode);dclose();say(rmode==='land'?'Landstraße – Route wird berechnet …':'Schnelle Route wird berechnet …',3500);speak('Route wird berechnet');var l=R.stops;R=null;routeStops(l,true);setTimeout(function(){if(R)Map.fit(R.pts)},2500);return}
+        if(b.className.indexOf('stp')>=0){if(a==='del'){var l=R.stops.slice(),n=l.splice(i,1)[0];if(confirm('„'+n.name+'“ aus der Route nehmen?')){dclose();routeStops(l)}}return}
         addStop(foundPlace(i))}});
   });
   // Abfahrtsplaner: wann muss ich los, um zu einer Uhrzeit anzukommen?
@@ -1019,7 +1128,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     var p=pauses(left);
     if(confirm('Für '+hm+' Uhr in „'+R.dest.name+'“ solltest du um '+hhmm(x.dep)+' Uhr losfahren.\n\nFahrzeit '+fdur(left)+(p?' plus '+fdur(p)+' Pause':'')+'.\n\nSoll PEANUT dich 10 Minuten vorher erinnern? (Klappt nur, wenn PEANUT dann offen ist.)')){
       remind={t:x.dep.getTime()-600000,n:R.dest.name,h:hhmm(x.dep)};save('remind',remind);say('Erinnerung um '+hhmm(new Date(remind.t))+' Uhr gestellt',3500);$('dres').innerHTML=stopList()}}
-  setInterval(function(){if(remind&&Date.now()>=remind.t){var r=remind;remind=null;save('remind',null);if(Date.now()-r.t<3600000){speak('In 10 Minuten solltest du nach '+r.n+' losfahren.');say('⏰ Um '+r.h+' Uhr losfahren nach '+r.n,15000)}}},15000);
+  setInterval(function(){if(remind&&Date.now()>=remind.t){var r=remind;remind=null;save('remind',null);if(Date.now()-r.t<3600000){speak('In 10 Minuten solltest du nach '+r.n+' losfahren.',1);say('⏰ Um '+r.h+' Uhr losfahren nach '+r.n,15000)}}},15000);
 
   // ---------- Wetter (Open-Meteo, ohne Anmeldung) ----------
   var wxData=load('wx',null),wxBusy=false;
