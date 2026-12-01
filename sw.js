@@ -1,5 +1,5 @@
 // PEANUT OS Offline-Speicher. Bei jeder Aenderung VERSION hochzaehlen.
-var VERSION='peanut-v15';
+var VERSION='peanut-v16';
 importScripts('hub/files.js'); // T3 Hub: Liste der Dateien (HUB_FILES), erzeugt von tools/build-hub.sh
 var TILES='peanut-tiles'; // Kartenteile: bleiben ueber Updates hinweg erhalten
 var FILES=['./','index.html','apple-touch-icon.png','apple-touch-icon-152.png','apple-touch-icon-167.png'];
