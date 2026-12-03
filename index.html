@@ -141,6 +141,9 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .rtabs button.on{background:var(--amber);border-color:var(--amber);color:var(--amberink)}
 .grid .gh{clear:both;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;padding:6px 4px 10px}
 .grid .gg{overflow:hidden}
+.gchips{clear:both;padding:0 0 10px}
+.gch{height:40px;padding:0 15px;margin:0 8px 8px 0;border:1px solid var(--line);border-radius:20px;background:var(--panel2);color:var(--fg);font-size:15px;font-weight:600}
+.gch.on{background:var(--amber);border-color:var(--amber);color:var(--amberink)}
 .grid .gnone{clear:both;font-size:17px;color:var(--muted);padding:30px 10px;line-height:1.5}
 .grid{position:absolute;left:0;top:272px;width:862px;height:476px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .st{position:relative;float:left;width:135px;height:106px;margin:0 10.4px 10px 0;border:1px solid var(--hair);border-radius:12px;background:var(--panel);color:var(--fg);padding:0;text-align:center}
@@ -271,7 +274,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
       <div class="mrow"><button class="rprev" aria-label="Vorheriger Sender"><svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="22" rx="1.5"/><path d="M33 9v22L13 20z"/></svg></button><button class="pl rplay" aria-label="Abspielen"><svg viewBox="0 0 40 40" class="rico"></svg></button><button class="rnext" aria-label="Nächster Sender"><svg viewBox="0 0 40 40"><rect x="29" y="9" width="4" height="22" rx="1.5"/><path d="M7 9v22l20-11z"/></svg></button></div>
     </div>
   </aside>
-  <div class="ver">PEANUT 18 · T3 Hub <span id="hubver"></span></div>
+  <div class="ver">PEANUT 19 · T3 Hub <span id="hubver"></span></div>
 
   <!-- T3 Hub (uebersetzte Kopie aus ~/t3-hub, siehe tools/build-hub.sh) -->
   <div class="main" id="v-hub"><iframe id="hubf" title="T3 Hub"></iframe></div>
@@ -322,7 +325,7 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
         </div>
       </div>
     </section>
-    <div class="rbar"><div class="rtabs" id="rtabs"><button data-t="mine" class="on">Meine Sender</button><button data-t="near">In der Gegend</button><button data-t="hip">Hip-Hop &amp; R&amp;B</button></div><span class="label" id="rcount">Sender</span>
+    <div class="rbar"><div class="rtabs" id="rtabs"><button data-t="mine" class="on">Meine Sender</button><button data-t="near">In der Gegend</button><button data-t="hip">Genres</button></div><span class="label" id="rcount">Sender</span>
       <button class="btn sec hide" id="rnear">Neu suchen</button>
       <button class="btn sec hide" id="rfav">+ Zu Meine Sender</button>
       <button class="btn sec hide" id="rreset">Standard zurückholen</button>
@@ -366,7 +369,10 @@ button:active{-webkit-transform:scale(.96);transform:scale(.96)}
 <div id="err"></div>
 <script>
 // Fehler direkt auf dem Bildschirm zeigen (zur Fehlersuche auf dem iPad)
-window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.display='block';b.textContent+='Fehler: '+m+' (Zeile '+l+')\n'};
+function plog(k,x){try{var a=JSON.parse(localStorage.getItem('peanut-'+k)||'[]');a.push(x);if(a.length>15)a=a.slice(-15);localStorage.setItem('peanut-'+k,JSON.stringify(a))}catch(e){}}
+window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.display='block';b.textContent+='Fehler: '+m+' (Zeile '+l+')\n';plog('errs',{t:Date.now(),m:String(m),l:l})};
+// Jeder Start wird gemerkt: Startet PEANUT waehrend der Navigation neu, war es ein Absturz
+(function(){var nav=false;try{nav=!!JSON.parse(localStorage.getItem('peanut-stops')||'null')}catch(e){}plog('boots',{t:Date.now(),nav:nav})})();
 </script>
 <script src="hub/files.js"></script>
 <script>
@@ -385,7 +391,8 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
   function pdt(s){var p=s.split(/[-T:]/);return new Date(+p[0],+p[1]-1,+p[2],+(p[3]||12),+(p[4]||0))} // Ortszeit, auch im alten Safari richtig
   function rad(x){return x*Math.PI/180}function deg(x){return x*180/Math.PI}
-  function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+  function getJSON(u,ms){return new Promise(function(ok,no){var done=false,t=setTimeout(function(){if(!done){done=true;no(new Error('Zeitlimit'))}},ms||25000);
+    fetch(u).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(!done){done=true;clearTimeout(t);ok(j)}},function(e){if(!done){done=true;clearTimeout(t);no(e)}})})}
   // mit Wiederholung, falls ein freier Dienst kurz "zu viele Anfragen" meldet
   // Hoehen-Dienst: hoechstens ~450 Messpunkte pro Minute abfragen (Grenze des freien Dienstes)
   var elog=[];
@@ -497,7 +504,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       topo:{max:17,a:'Karte © OpenTopoMap (CC-BY-SA), Daten '+OSM,u:function(z,x,y){return 'https://'+'abc'.charAt((x+y)%3)+'.tile.opentopomap.org/'+z+'/'+x+'/'+y+'.png'}},
       sat:{max:19,a:'Luftbilder © Esri, Maxar, Earthstar Geographics',u:function(z,x,y){return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x}}
     };
-    var style=load('mstyle','auto'),headUp=load('mhead','0')==='1',rot=0,cur=null,lastHead=0,hadHead=false;
+    var style=load('mstyle','auto'),orient=load('mhead2','auto'),touchT=0,rot=0,cur=null,lastHead=0,hadHead=false;
     function night(){var n=new Date(),w=wxData;
       if(w&&w.daily&&w.daily.sunrise){var t=two(n.getMonth()+1)+'-'+two(n.getDate());
         for(var i=0;i<w.daily.time.length;i++)if(w.daily.time[i].slice(5)===t)return n<pdt(w.daily.sunrise[i])||n>=pdt(w.daily.sunset[i])}
@@ -522,7 +529,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     function render(){
       if(!slot||view!=='map')return;var W0=slot.clientWidth,H0=slot.clientHeight;if(!W0)return;useStyle();
       // Fahrtrichtung oben: Karte dreht sich, solange sie dem Standort folgt
-      var turn=headUp&&follow&&pos,w=W0,h=H0;
+      var headUp=orient==='1'||(orient==='auto'&&!!R),turn=headUp&&follow&&pos,w=W0,h=H0;
       if(pos&&pos.head!=null&&pos.kmh>8){lastHead=pos.head;hadHead=true}
       var tgt=turn?-lastHead:0,dd=((tgt-rot)%360+540)%360-180;rot=Math.round((rot+dd)*10)/10;
       if(turn){w=h=Math.ceil(Math.sqrt(W0*W0+H0*H0))}
@@ -537,8 +544,10 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       }
       for(var k in tiles)if(!need[k]){tl.removeChild(tiles[k]);delete tiles[k]}
       rs.setAttribute('width',w);rs.setAttribute('height',h);
-      function pd(ln){if(!ln)return '';var d='',lpx=-99,lpy=-99;for(var i=0;i<ln.length;i++){var px=lx(ln[i][1],z)-x0,py=ly(ln[i][0],z)-y0;
-          if(i===0||i===ln.length-1||Math.abs(px-lpx)+Math.abs(py-lpy)>3){d+=(d?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);lpx=px;lpy=py}}return d}
+      // nur den sichtbaren Teil zeichnen (lange Routen kosten sonst viel Speicher und Zeit)
+      function pd(ln){if(!ln)return '';var d='',lpx=-99,lpy=-99,mv=true,M=300,pin=false;for(var i=0;i<ln.length;i++){var px=lx(ln[i][1],z)-x0,py=ly(ln[i][0],z)-y0,inn=px>-M&&px<w+M&&py>-M&&py<h+M;
+          if(!inn&&!pin){mv=true;pin=false;continue}pin=inn;
+          if(mv||i===ln.length-1||Math.abs(px-lpx)+Math.abs(py-lpy)>3){d+=(mv?'M':'L')+px.toFixed(1)+' '+py.toFixed(1);lpx=px;lpy=py;mv=false}}return d}
       rp.setAttribute('d',pd(line));var td='';if(track)for(var i=0;i<track.length;i++)td+=pd(track[i]);tp.setAttribute('d',td);
       if(vv.getAttribute('data-n')!==String(vias.length)){var vh='';for(var i=0;i<vias.length;i++)vh+='<div class="via">'+(i+1)+'</div>';vv.innerHTML=vh;vv.setAttribute('data-n',vias.length)}
       for(var i=0;i<vv.children.length&&i<vias.length;i++)place(vv.children[i],vias[i].lat,vias[i].lon,x0,y0,15,15,1);
@@ -553,9 +562,9 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       $('ctr').className=follow?'on':'';
     }
     var drag=null;
-    function start(x,y){drag={x:x,y:y}}
+    function start(x,y){drag={x:x,y:y};touchT=Date.now()}
     function move(x,y){if(!drag)return;var dx=(x-drag.x)/K,dy=(y-drag.y)/K;drag={x:x,y:y};
-      follow=false;c={lon:xl(lx(c.lon,z)-dx,z),lat:yl(ly(c.lat,z)-dy,z)};render()}
+      follow=false;touchT=Date.now();c={lon:xl(lx(c.lon,z)-dx,z),lat:yl(ly(c.lat,z)-dy,z)};render()}
     function end(){drag=null}
     on(el,'touchstart',function(e){start(e.touches[0].clientX,e.touches[0].clientY)});
     on(el,'touchmove',function(e){e.preventDefault();move(e.touches[0].clientX,e.touches[0].clientY)});
@@ -564,16 +573,19 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     return {
       attach:function(){if(!slot){slot=$('v-map').querySelector('.mapslot');slot.appendChild(el)}render()},
       render:render,
-      gps:function(){if(follow&&pos){c={lat:pos.lat,lon:pos.lon};if(z<12)z=15}render()},
-      zoom:function(d){z=Math.max(4,Math.min(19,z+d));render()},
+      gps:function(){ // beim Navigieren nach 15 Sekunden ohne Beruehren wieder dem Standort folgen
+        if(!follow&&R&&pos&&pos.kmh>10&&Date.now()-touchT>15000){follow=true;if(z<13)z=16}
+        if(follow&&pos){c={lat:pos.lat,lon:pos.lon};if(z<12)z=15}render()},
+      zoom:function(d){touchT=Date.now();z=Math.max(4,Math.min(19,z+d));render()},
       center:function(){follow=true;if(pos){c={lat:pos.lat,lon:pos.lon};if(z<12)z=15}else say('Noch kein GPS-Signal');render()},
       route:function(pts,d){line=pts;if(d&&d.length){vias=d.slice(0,-1);dest=d[d.length-1]}else{vias=[];dest=d}vv.setAttribute('data-n','-');render()},
       track:function(pts){track=pts&&pts.length&&typeof pts[0][0]==='number'?[pts]:pts;render()},
       favs:function(l,fn){favl=l;favOn=fn;fv.setAttribute('data-n','-');render()},
       style:function(v){if(v===undefined)return style;style=v;save('mstyle',v);render()},
       eff:eff,
-      headUp:function(v){if(v===undefined)return headUp;headUp=v;save('mhead',v?'1':'0');if(v){follow=true;if(pos)c={lat:pos.lat,lon:pos.lon}}render()},
-      fit:function(pts){if(!slot)return;if(pts.length&&typeof pts[0][0]!=='number')pts=[].concat.apply([],pts);var a=90,b=-90,cc=180,dd=-180;for(var i=0;i<pts.length;i++){a=Math.min(a,pts[i][0]);b=Math.max(b,pts[i][0]);cc=Math.min(cc,pts[i][1]);dd=Math.max(dd,pts[i][1])}
+      orient:function(v){if(v===undefined)return orient;orient=v;save('mhead2',v);if(v!=='0'){follow=true;if(pos)c={lat:pos.lat,lon:pos.lon}}render()},
+      headUp:function(){return orient==='1'||(orient==='auto'&&!!R)},
+      fit:function(pts){if(!slot)return;touchT=Date.now();if(pts.length&&typeof pts[0][0]!=='number')pts=[].concat.apply([],pts);var a=90,b=-90,cc=180,dd=-180;for(var i=0;i<pts.length;i++){a=Math.min(a,pts[i][0]);b=Math.max(b,pts[i][0]);cc=Math.min(cc,pts[i][1]);dd=Math.max(dd,pts[i][1])}
         var w=slot.clientWidth-200,h=slot.clientHeight-260;for(z=17;z>4;z--)if(lx(dd,z)-lx(cc,z)<w&&ly(a,z)-ly(b,z)<h)break;
         c={lat:yl((ly(a,z)+ly(b,z))/2,z),lon:(cc+dd)/2};follow=false;render()}
     };
@@ -581,27 +593,36 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   var LYR=[['auto','Automatisch','Tags hell, nachts dunkel'],['dark','Dunkel','Blendet nachts nicht'],['hell','Hell','Gut lesbar in der Sonne'],['topo','Gelände','Höhenlinien, Berge, Wege'],['sat','Satellit','Luftbilder']];
   function lyrShow(){var h='<div class="dh">Kartenansicht</div>',st=Map.style();
     LYR.forEach(function(l){h+='<button data-s="'+l[0]+'"'+(st===l[0]?' class="on"':'')+'>'+(st===l[0]?'● ':'')+l[1]+'<span>'+l[2]+'</span></button>'});
-    h+='<div class="dh" style="margin-top:12px">Ausrichtung</div><button data-h="1"'+(Map.headUp()?' class="on"':'')+'>'+(Map.headUp()?'Fahrtrichtung oben':'Norden oben')+'<span>Antippen zum Umschalten</span></button>';
+    var o=Map.orient();h+='<div class="dh" style="margin-top:12px">Ausrichtung</div>';
+    [['auto','Automatisch','Beim Navigieren Fahrtrichtung oben'],['1','Fahrtrichtung oben','Immer'],['0','Norden oben','Immer']].forEach(function(x){h+='<button data-h="'+x[0]+'"'+(o===x[0]?' class="on"':'')+'>'+(o===x[0]?'● ':'')+x[1]+'<span>'+x[2]+'</span></button>'});
     $('lyrp').innerHTML=h}
   on($('lyr'),'click',function(){var p=$('lyrp');vcClose();if(p.classList.contains('hide')){lyrShow();p.classList.remove('hide');$('lyr').className='on'}else{p.classList.add('hide');$('lyr').className=''}});
   on($('lyrp'),'click',function(e){var b=e.target.closest('button');if(!b)return;
-    if(b.getAttribute('data-s')){Map.style(b.getAttribute('data-s'))}else{Map.headUp(!Map.headUp());say(Map.headUp()?'Fahrtrichtung oben':'Norden oben')}lyrShow()});
-  on($('cmp'),'click',function(){Map.headUp(false);say('Norden oben');if(!$('lyrp').classList.contains('hide'))lyrShow()});
+    if(b.getAttribute('data-s')){Map.style(b.getAttribute('data-s'))}else{Map.orient(b.getAttribute('data-h'))}lyrShow()});
+  on($('cmp'),'click',function(){Map.orient('0');say('Norden oben – ändern unter Kartenansicht',3500);if(!$('lyrp').classList.contains('hide'))lyrShow()});
   setInterval(function(){if(Map.style()==='auto')Map.render()},60000);
   on($('zin'),'click',function(){Map.zoom(1)});on($('zout'),'click',function(){Map.zoom(-1)});on($('ctr'),'click',function(){Map.center()});
 
   // ---------- GPS ----------
-  var last=null,dirs=['N','NO','O','SO','S','SW','W','NW'];
+  var last=null,mvp=null,gpsT=0,gpsW=null,dirs=['N','NO','O','SO','S','SW','W','NW'];
+  // GPS neu starten, wenn laenger nichts kommt (z. B. nach Bildschirmsperre oder App-Wechsel)
+  function gpsStart(){if(!navigator.geolocation)return;try{if(gpsW!=null)navigator.geolocation.clearWatch(gpsW)}catch(e){}
+    gpsW=navigator.geolocation.watchPosition(gotPos,gpsErr,{enableHighAccuracy:true,maximumAge:1000,timeout:30000})}
+  setInterval(function(){if(gpsW!=null&&Date.now()-gpsT>45000){gpsT=Date.now();gpsStart()}},15000);
+  on(document,'visibilitychange',function(){if(!document.hidden&&gpsW!=null){gpsT=Date.now();gpsStart()}});
   function dist(a,b){var R=6371000,p1=rad(a.lat),p2=rad(b.lat),dp=p2-p1,dl=rad(b.lon-a.lon);
     var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(h))}
   function gpsState(t,cls){var g=all('.gps');for(var i=0;i<g.length;i++)g[i].className='gps '+(cls||'');setAll('.gpst',t)}
   function gotPos(p){
-    var co=p.coords,now={lat:co.latitude,lon:co.longitude,acc:co.accuracy,t:p.timestamp||Date.now()};
+    var co=p.coords,now={lat:co.latitude,lon:co.longitude,acc:co.accuracy,t:Date.now()};gpsT=now.t; // iPad-Uhr statt GPS-Zeitstempel (der ist im alten Safari nicht verlaesslich)
     var kmh=null;
     if(co.speed!=null&&co.speed>=0)kmh=co.speed*3.6;
     else if(last&&now.t>last.t)kmh=dist(last,now)/((now.t-last.t)/1000)*3.6;
     now.kmh=kmh==null?0:kmh;now.alt=co.altitude;
-    now.head=(co.heading!=null&&co.heading>=0&&!isNaN(co.heading))?co.heading:(pos&&pos.head!=null?pos.head:null);
+    var hd=(co.heading!=null&&co.heading>=0&&!isNaN(co.heading))?co.heading:null;
+    if(hd==null&&mvp&&now.kmh>5&&dist(mvp,now)>=20)hd=bear(mvp,now); // keine Richtung vom GPS: aus der Bewegung berechnen
+    if(!mvp||dist(mvp,now)>=20)mvp={lat:now.lat,lon:now.lon};
+    now.head=hd!=null?hd:(pos&&pos.head!=null?pos.head:null);
     if(!last||co.accuracy<=50||dist(last,now)>co.accuracy)last=now;
     var first=!pos;pos=now;save('pos',{lat:now.lat,lon:now.lon});
     setAll('.kmh',kmh==null?'–':Math.round(kmh)+'');
@@ -692,7 +713,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
         var t=t3dur(s.distance,s.duration);steps.push({at:acc*sc,len:s.distance*sc,t:t,s:s,a1:false,a2:false});acc+=s.distance;tsum+=t});legEnd.push(acc*sc)});
       var d=list[list.length-1];
       R={pts:pts,cum:cum,len:cum[cum.length-1],dur:tsum,steps:steps,dest:d,stops:list,legEnd:legEnd,idx:0,wx:null,mode:mo};
-      rwxLoad();profLoad();
+      rwxLoad();R.pt=Date.now();profLoad();
       offc=0;
       Map.route(pts,list);navShow(true);starShow();
       if(!quiet){if(view!=='map')show('map');Map.fit(pts);setTimeout(function(){Map.center()},5000)}
@@ -738,7 +759,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     if(!R){if(stops&&pos&&!routing)routeStops(stops,true);return}
     if(!pos)return;
     var L=locate(),rest=Math.max(0,R.len-L.prog);
-    if(L.d>60&&pos.acc<40){offc++;if(offc>=3&&Date.now()-reroute>20000){reroute=Date.now();offc=0;say('Neue Route …');speak('Route wird neu berechnet');routeStops(R.stops,true);return}}else offc=0;
+    if(L.d>Math.max(60,pos.acc*1.5)&&pos.acc<100){offc++;if(offc>=3&&Date.now()-reroute>20000){reroute=Date.now();offc=0;say('Neue Route …');speak('Route wird neu berechnet');routeStops(R.stops,true);return}}else offc=0;
     if(R.stops.length>1&&L.prog>=R.legEnd[0]-40){var sv=R.stops[0];speak('Zwischenziel erreicht: '+sv.name,1);say('Stopp erreicht: '+sv.name,4000);R.stops=R.stops.slice(1);routeStops(R.stops,true);return}
     if(rest<30){speak('Sie haben Ihr Ziel erreicht.',1);say('Ziel erreicht',3000);navEnd();return}
     var nx=null;for(var i=1;i<R.steps.length;i++)if(R.steps[i].at>L.prog+8){nx=R.steps[i];break}
@@ -747,7 +768,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     var ar=all('.marrow');for(var i=0;i<ar.length;i++)ar[i].innerHTML=marrow(nx?nx.s:null);
     setAll('.rrest',fdist(rest));
     var left=t3left(L.prog),eta=new Date(Date.now()+left*1000);R.eta=eta;
-    setAll('.reta',hhmm(eta));setAll('.rtime','Ankunft · '+fdur(left));if(R.stops.length>1){setAll('.rdest',R.stops[0].name);setAll('.rdl','Stopp in '+fdist(R.legEnd[0]-L.prog)+' · noch '+(R.stops.length-1)+' danach')}else{setAll('.rdest',R.dest.name);setAll('.rdl',R.mode==='land'?'Landstraße · antippen':'Ziel · antippen für Route')}rwxShow();R.prog=L.prog;if(R.prof&&!R.pbusy&&L.prog>R.pfrom+30000)profLoad(L.prog);profShow();climbSay(L.prog);
+    setAll('.reta',hhmm(eta));setAll('.rtime','Ankunft · '+fdur(left));if(R.stops.length>1){setAll('.rdest',R.stops[0].name);setAll('.rdl','Stopp in '+fdist(R.legEnd[0]-L.prog)+' · noch '+(R.stops.length-1)+' danach')}else{setAll('.rdest',R.dest.name);setAll('.rdl',R.mode==='land'?'Landstraße · antippen':'Ziel · antippen für Route')}rwxShow();R.prog=L.prog;if(!R.pbusy&&((R.prof&&L.prog>R.pfrom+30000)||(!R.prof&&R.len>=2000&&Date.now()-(R.pt||0)>120000))){R.pt=Date.now();profLoad(L.prog)}profShow();climbSay(L.prog);
     if(!R.st)R.st=Date.now();else if(Date.now()-R.st>1200000){R.st=Date.now();speak('Noch '+sdist(rest)+'. Ankunft um '+eta.getHours()+' Uhr '+eta.getMinutes()+'.',3)}
     if(nx){var far=pos.kmh>70?900:(pos.kmh>40?400:200);
       if(!nx.a1&&dn<=far&&dn>120){nx.a1=true;speak('In '+sdist(dn)+' '+tx)}
@@ -839,11 +860,11 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   function tripFeed(p){
     var now=p.t;
     if(trip&&now-trip.lt>10*60000)tripEnd();
-    if(p.acc>50)return;
+    if(p.acc>100)return;
     if(!trip){if(p.kmh<10)return;trip={s:now,lt:now,lf:now,km:0,mov:0,vmax:0,up:0,dn:0,ar:null,amin:null,amax:null,lp:{lat:p.lat,lon:p.lon},ls:{lat:p.lat,lon:p.lon},lb:null,pts:[],from:'',to:''};
       trip.pts.push([Math.round(p.lat*1e5),Math.round(p.lon*1e5),p.alt!=null?Math.round(p.alt):null,0]);tplace(trip,"from",p)}
     if(p.kmh>3&&now-trip.lf<30000)trip.mov+=(now-trip.lf)/1000;trip.lf=now;
-    if(p.kmh>trip.vmax&&p.acc<=25&&p.kmh<200)trip.vmax=p.kmh;
+    if(p.kmh>trip.vmax&&p.acc<=70&&p.kmh<200)trip.vmax=p.kmh;
     if(p.alt!=null&&p.acc<=30){var a=p.alt;if(trip.ar==null)trip.ar=a;else if(a-trip.ar>=10){trip.up+=a-trip.ar;trip.ar=a}else if(trip.ar-a>=10){trip.dn+=trip.ar-a;trip.ar=a}
       if(trip.amin==null||a<trip.amin)trip.amin=a;if(trip.amax==null||a>trip.amax)trip.amax=a}
     var dd=dist(trip.lp,p);if(dd<Math.max(15,p.acc))return;
@@ -1243,7 +1264,28 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
       ['The Beat','181.FM The Beat','https://listen.181fm.com/181-beat_128k.mp3'],['Old School','181.FM Old School Hip-Hop','https://listen.181fm.com/181-oldschool_128k.mp3'],['G-Funk','West Coast G-Funk','https://r.bgp.rodeo/listen/west_coast/radio.mp3']]},
     {t:'R&B & Soul',l:[['R&B','bigFM R&B','https://stream.bigfm.de/rnb/mp3-128/radiobrowser'],['JAM FM','JAM FM Berlin · Black Music','https://stream.jam.fm/jamfm-live/mp3-192/'],['Black','JAM FM Black Label','https://stream.jam.fm/jamfm-bl/mp3-128'],
       ['True R&B','181.FM True R&B','https://listen.181fm.com/181-rnb_128k.mp3'],['90s R&B','90s90s Soul & R&B','https://regiocast.streamabc.net/regc-90s90srnb9791660-mp3-192-2459421']]}];
-  var HIPL=[];HIP.forEach(function(g){g.o=HIPL.length;g.l.forEach(function(x){HIPL.push({s:x[0],n:x[1],u:x[2]})})});
+  // Weitere Genres (Streams am 03.12.2026 geprueft)
+  var GEN=[{k:'hip',t:'Hip-Hop & R&B',g:HIP},
+    {k:'pop',t:'Pop & Charts',g:[{l:[['Top 40','ANTENNE BAYERN Top 40','https://stream.antenne.de/top-40/stream/mp3'],['Charts','bigFM Charts','https://stream.bigfm.de/charts/mp3-128/radiobrowser'],['Charthits','Charthits · rautemusik','https://charthits-high.rautemusik.fm/'],
+      ['ENERGY','ENERGY Digital','https://edge01.streamonkey.net/energy-digital/stream/mp3'],['Ö3','Hitradio Ö3','https://orf-live.ors-shoutcast.at/oe3-q2a'],['Capital','Capital FM London','https://media-the.musicradio.com/CapitalMP3'],
+      ['538','Radio 538 (NL)','https://22543.live.streamtheworld.com/RADIO538.mp3'],['Power','181.FM Power 181','https://listen.181fm.com/181-power_128k.mp3']]}]},
+    {k:'house',t:'Elektro & House',g:[{l:[['House','sunshine live House','https://stream.sunshine-live.de/house/mp3-192'],['Techno','sunshine live Techno','https://stream.sunshine-live.de/techno/mp3-192'],
+      ['rm House','House · rautemusik','https://house-high.rautemusik.fm/'],['TechnoBase','TechnoBase.FM','https://listen.technobase.fm/tunein-mp3'],['Club','FluxFM Clubsandwich','https://streams.fluxfm.de/Clubsandwich/mp3-320/streams.fluxfm.de/'],
+      ['House Beats','bigFM House Beats','https://stream.bigfm.de/deeptechhouse/mp3-128/radiobrowser'],['FG','Radio FG Paris','https://radiofg.impek.com/fg']]}]},
+    {k:'soul',t:'Soul',g:[{l:[['Soul','181.FM Soul','https://listen.181fm.com/181-soul_128k.mp3'],['Flux Soul','FluxFM Soul','https://streams.fluxfm.de/soul/mp3-320/streams.fluxfm.de/'],
+      ['Jazz Soul','Jazz Radio Soul','https://jazzradio.ice.infomaniak.ch/jazz-wr06-128.mp3'],['90s Soul','90s90s Soul & R&B','https://regiocast.streamabc.net/regc-90s90srnb9791660-mp3-192-2459421']]}]},
+    {k:'lofi',t:'Lo-Fi & Chill',g:[{l:[['LoFi','bigFM LoFi Focus','https://stream.bigfm.de/lofifocus/mp3-128/radiobrowser'],['Chillhop','FluxFM Chillhop','https://streams.fluxfm.de/Chillhop/mp3-320/streams.fluxfm.de/'],
+      ['Flux LoFi','FluxFM LoFi','https://streams.fluxfm.de/lofi/mp3-320/streams.fluxfm.de/'],['laut lofi','lofi · laut.fm','https://stream.laut.fm/lofi'],['Box Lofi','Box Lofi','https://stream.zeno.fm/0r0xa792kwzuv'],
+      ['Chillout','ANTENNE BAYERN Chillout','https://stream.antenne.de/chillout/stream/mp3']]}]},
+    {k:'90',t:'90er',g:[{l:[['90s','90s · rautemusik','https://90s-high.rautemusik.fm/'],['90er Hits','ANTENNE BAYERN 90er Hits','https://stream.antenne.de/90er-hits/stream/mp3'],
+      ['Star 90s','181.FM Star 90\'s','https://listen.181fm.com/181-star90s_128k.mp3'],['BOB 90s','RADIO BOB! 90s Rock','https://streams.radiobob.de/bob-90srock/mp3-192/mediaplayer']]}]},
+    {k:'2000',t:'2000er',g:[{l:[['2000er','bigFM 2000er','https://stream.bigfm.de/2000er/mp3-128/radiobrowser'],['2000er Hits','ANTENNE BAYERN 2000er Hits','https://stream.antenne.de/2000er-hits/stream/mp3'],
+      ['2010er Hits','ANTENNE BAYERN 2010er Hits','https://stream.antenne.de/2010er-hits/stream/mp3']]}]},
+    {k:'jazz',t:'Jazz',g:[{l:[['Swiss Jazz','Radio Swiss Jazz','https://stream.srg-ssr.ch/m/rsj/mp3_128'],['Jazz Radio','Jazz Radio (FR)','https://jazzradio.ice.infomaniak.ch/jazzradio-high.mp3'],
+      ['NDR Blue','NDR Blue','https://icecast.ndr.de/ndr/ndrblue/live/mp3/128/stream.mp3'],['Smooth Jazz','181.FM Smooth Jazz','https://listen.181fm.com/181-breeze_128k.mp3']]}]}];
+  GEN.forEach(function(G){G.L=[];G.g.forEach(function(g){g.o=G.L.length;g.l.forEach(function(x){G.L.push({s:x[0],n:x[1],u:x[2]})})})});
+  var rgen=load('rgen','hip');
+  function curGen(){for(var i=0;i<GEN.length;i++)if(GEN[i].k===rgen)return GEN[i];return GEN[0]}
   // Landessender zuerst, wenn du in dem Bundesland bist
   var LAND={'Nordrhein-Westfalen':['1LIVE','WDR 2','WDR 4','WDR 5'],'Baden-Württemberg':['SWR1 Baden-Württemberg','SWR3','Radio Regenbogen','bigFM'],'Rheinland-Pfalz':['SWR1 Rheinland-Pfalz','SWR3'],
     'Niedersachsen':['NDR 1 Niedersachsen','NDR 2','N-JOY','radio ffn','Antenne Niedersachsen','Radio 21'],'Hamburg':['NDR 2','N-JOY'],'Schleswig-Holstein':['NDR 2','N-JOY'],'Mecklenburg-Vorpommern':['NDR 2','N-JOY'],
@@ -1255,11 +1297,12 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
     if(!ST.length)ST.push({s:'DLF',n:'Deutschlandfunk',u:DEF[0][2],def:1});
     var k=-1;for(var i=0;i<ST.length;i++)if(ST[i].u===curU)k=i;
     if(plk==='mine'||!PL.length){if(k>=0||!PL.length){var so=load('sto',null);if(k<0&&so&&so.u===curU){PL=[so];plk='one';cur=0}else{PL=ST;plk='mine';cur=Math.max(0,k)}}}}
-  function tabList(){return rtab==='near'?((NEAR&&NEAR.l)||[]):(rtab==='hip'?HIPL:ST)}
+  function tabList(){return rtab==='near'?((NEAR&&NEAR.l)||[]):(rtab==='hip'?curGen().L:ST)}
   function tile(x,i){return '<button class="st'+(x.u===curU?' on':'')+'" data-i="'+i+'"><span class="sl">'+esc(x.s)+'</span><span class="sn">'+esc(x.n)+'</span><span class="x">×</span></button>'}
   function grid(){var gh='',mine=rtab==='mine';if(!mine)redit=false;
     if(mine){for(var s=0;s<ST.length;s++)gh+=tile(ST[s],s);$('rcount').textContent=ST.length+' Sender'+(redit?' · zum Entfernen antippen':'')}
-    else if(rtab==='hip'){HIP.forEach(function(g){gh+='<div class="gh">'+esc(g.t)+'</div><div class="gg">';g.l.forEach(function(x,j){gh+=tile(HIPL[g.o+j],g.o+j)});gh+='</div>'});$('rcount').textContent=HIPL.length+' Sender'}
+    else if(rtab==='hip'){var G=curGen();gh+='<div class="gchips">';GEN.forEach(function(x){gh+='<button class="gch'+(x===G?' on':'')+'" data-g="'+x.k+'">'+esc(x.t)+'</button>'});gh+='</div>';
+      G.g.forEach(function(g){if(g.t)gh+='<div class="gh">'+esc(g.t)+'</div>';gh+='<div class="gg">';g.l.forEach(function(x,j){gh+=tile(G.L[g.o+j],g.o+j)});gh+='</div>'});$('rcount').textContent=G.t+' · '+G.L.length+' Sender'}
     else{var L=(NEAR&&NEAR.l)||[];
       if(nearBusy&&!L.length)gh='<div class="gnone">Suche Sender in deiner Gegend …</div>';
       else if(!L.length)gh='<div class="gnone">'+(pos?'Keine Sender gefunden. Ist das iPad im Internet? Dann „Neu suchen“ antippen.':'Noch kein GPS-Signal. Sobald PEANUT weiß, wo du bist, erscheinen hier die Sender aus der Gegend.')+'</div>';
@@ -1306,7 +1349,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   on($('rtabs'),'click',function(e){var b=e.target.closest('button');if(!b)return;rtab=b.getAttribute('data-t');save('rtab',rtab);if(rtab==='near')nearLoad(false);grid();$('grid').scrollTop=0});
   on($('rnear'),'click',function(){if(!pos){say('Noch kein GPS-Signal');return}nearLoad(true)});
   on($('rfav'),'click',function(){var s=PL[cur];if(!s)return;own.push({s:s.s,n:s.n,u:s.u});save('own',own);stations();grid();say('„'+s.n+'“ ist jetzt bei Meine Sender')});
-  on($('grid'),'click',function(e){var b=e.target.closest('.st');if(!b)return;var i=+b.getAttribute('data-i'),L=tabList(),s=L[i];if(!s)return;
+  on($('grid'),'click',function(e){var gb=e.target.closest('.gch');if(gb){rgen=gb.getAttribute('data-g');save('rgen',rgen);grid();return}var b=e.target.closest('.st');if(!b)return;var i=+b.getAttribute('data-i'),L=tabList(),s=L[i];if(!s)return;
     if(rtab!=='mine'){if(s.u===curU&&playing)stop();else play(i,L);return}
     if(redit){if(!confirm('„'+s.n+'“ aus der Liste nehmen?'))return;
       if(s.u===curU&&playing)stop();
@@ -1330,7 +1373,7 @@ window.onerror=function(m,f,l){var b=document.getElementById('err');b.style.disp
   // ---------- Start ----------
   Map.favs(favs,favGo);stations();grid();rshow();vshow();tick();tripBadge();setInterval(tick,5000);mark('home');
   if(wxData)wxShow();
-  if(navigator.geolocation)navigator.geolocation.watchPosition(gotPos,gpsErr,{enableHighAccuracy:true,maximumAge:1000,timeout:30000});
+  if(navigator.geolocation){gpsT=Date.now();gpsStart()}
   else gpsState('Kein GPS','bad');
 
   // Offline: Seite im iPad speichern (sw.js)

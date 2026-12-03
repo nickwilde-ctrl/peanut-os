@@ -20,7 +20,8 @@ button.sec{background:#1c212a;color:#fff}
 <div class="row"><b>Gespeicherte Version</b><span id="cache">…</span></div>
 <div class="row"><b>Version im Internet</b><span id="net">…</span></div>
 <div class="row"><b>Ladezeit der Seite</b><span id="time">…</span></div>
-<div class="row"><b>Bus-Ansicht online</b><span id="bus">…</span></div>
+<div class="row"><b>Starts mit offener Route</b><span id="boots">…</span></div>
+<div class="row"><b>Letzte Fehler</b><span id="errs">…</span></div>
 <button id="fix">Speicher leeren und neu laden</button>
 <button class="sec" onclick="location.reload()">Nur neu prüfen</button>
 <div id="msg"></div>
@@ -35,9 +36,12 @@ button.sec{background:#1c212a;color:#fff}
   var t0=Date.now();
   fetch('index.html?_='+t0).then(function(r){return r.text()}).then(function(h){
     set('time',((Date.now()-t0)/1000).toFixed(1)+' s');
-    set('bus',h.indexOf('id="v-bus"')>=0?'ja':'NEIN');
-  }).catch(function(e){set('time','Fehler: '+e);set('bus','?')});
+    }).catch(function(e){set('time','Fehler: '+e)});
   fetch('sw.js?_='+t0).then(function(r){return r.text()}).then(function(s){var m=s.match(/peanut-v\d+/);set('net',m?m[0]:'?')}).catch(function(){set('net','Fehler')});
+  function L(k){try{return JSON.parse(localStorage.getItem('peanut-'+k)||'[]')}catch(e){return []}}
+  function tm(t){var d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'. '+(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}
+  var b=L('boots').filter(function(x){return x.nav});set('boots',b.length?b.slice(-5).map(function(x){return tm(x.t)}).join(', '):'keine');
+  var er=L('errs');$('errs').innerHTML=er.length?er.slice(-5).map(function(x){return tm(x.t)+' – '+String(x.m).replace(/</g,'&lt;')+' (Zeile '+x.l+')'}).join('<br>'):'keine';
   $('fix').addEventListener('click',function(){
     set('msg','Leere Speicher …');
     var a=sw?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):Promise.resolve();
